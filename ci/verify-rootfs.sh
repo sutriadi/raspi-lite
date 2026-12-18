@@ -1,0 +1,33 @@
+#!/bin/sh
+# Static checks on a built root filesystem (the "rootfs" directory build.sh leaves in $WORK).
+# Usage: sudo sh ci/verify-rootfs.sh path/to/rootfs
+set -eu
+R="${1:?path to rootfs}"
+fail=0
+bad() { echo "FAIL: $*" >&2; fail=1; }
+
+# Nothing in /etc, /usr/local or /boot may belong to a non-root uid (the build user's uid must
+# never leak into the image).
+n=$(find "$R/etc" "$R/usr/local" -not -user 0 | wc -l)
+[ "$n" = 0 ] || { bad "$n files in /etc or /usr/local are not owned by root"; find "$R/etc" "$R/usr/local" -not -user 0 | head -5 >&2; }
+
+# sudo: setuid root binary, rule for group wheel in /etc/sudoers (sudo-rs does not read sudoers.d
+# unless asked), file root-owned and read-only.
+[ "$(stat -c '%a %u' "$R/usr/bin/sudo")" = "4755 0" ] || bad "/usr/bin/sudo is not setuid root"
+[ "$(stat -c '%a %u:%g' "$R/etc/sudoers")" = "440 0:0" ] || bad "/etc/sudoers must be 0440 root:root"
+grep -qx '%wheel ALL=(ALL:ALL) ALL' "$R/etc/sudoers" || bad "no wheel rule in /etc/sudoers"
+grep -qE '^wheel:[^:]*:[0-9]+:.*\bpi\b' "$R/etc/group" || bad "user pi is not in group wheel"
+
+# root has no password; pi has one.
+grep -qE '^root:[!*]' "$R/etc/shadow" || bad "root account is not locked"
+grep -qE '^pi:\$' "$R/etc/shadow" || bad "pi has no password"
+
+# The pieces the desktop needs.
+for f in usr/bin/icewm usr/bin/netsurf-gtk3 usr/bin/pcmanfm usr/bin/Xorg usr/bin/startx \
+         etc/skel/.xinitrc etc/skel/.profile etc/inittab etc/fstab; do
+	[ -e "$R/$f" ] || [ -L "$R/$f" ] || bad "missing /$f"
+done
+[ "$(readlink "$R/bin/ls")" = uutils ] || bad "/bin/ls is not the uutils (Rust) coreutils"
+
+[ "$fail" = 0 ] && echo "rootfs checks passed"
+exit "$fail"

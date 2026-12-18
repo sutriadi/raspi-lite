@@ -1,0 +1,89 @@
+# Creates a version tag and a GitHub Release with the SD card image attached.
+#
+# Run it from the Actions tab ("Release" -> "Run workflow") and give a version such as v0.1.0, or
+# push a tag that starts with "v". The image is built from the commit you run it on, checked and
+# booted in QEMU first (build-image.yml); nothing is published if any check fails.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version tag to create, for example v0.1.0'
+        required: true
+        type: string
+      prerelease:
+        description: 'Mark as a pre-release'
+        type: boolean
+        default: true
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.version || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    uses: ./.github/workflows/build-image.yml
+    with:
+      artifact-name: release-image
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write   # creates the tag and the release
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ inputs.version || github.ref_name }}
+      PRERELEASE: ${{ inputs.prerelease || 'false' }}
+    steps:
+      - name: Check the version
+        run: |
+          case "$VERSION" in
+            v[0-9]*.[0-9]*.[0-9]*) ;;
+            *) echo "version must look like v1.2.3 (got '$VERSION')" >&2; exit 1 ;;
+          esac
+          printf '%s' "$VERSION" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$' \
+            || { echo "invalid version '$VERSION'" >&2; exit 1; }
+          if gh release view "$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "a release for $VERSION already exists" >&2; exit 1
+          fi
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-image
+          path: dist
+
+      - name: Verify the download
+        run: cd dist && sha256sum -c SHA256SUMS
+
+      - name: Write the release notes
+        run: |
+          cat > notes.md <<EOT
+          Image SD untuk Raspberry Pi 1 (BCM2835, ARMv6): Alpine Linux armhf, kernel Raspberry Pi, desktop IceWM, uutils (coreutils berbasis Rust).
+
+          ## Cara memakai
+          Kartu SD minimal 2 GB (sebaiknya kelas 10). Ganti \`/dev/sdX\` dengan perangkat kartu SD Anda; perintah ini menimpa seluruh isinya.
+
+          \`\`\`sh
+          sha256sum -c SHA256SUMS
+          gunzip -c raspi-lite-pi1.img.gz | sudo dd of=/dev/sdX bs=4M status=progress conv=fsync
+          \`\`\`
+
+          Login otomatis sebagai \`pi\` (password awal \`raspberry\`, segera ganti dengan \`passwd\`). Akun root terkunci; untuk administrator pakai \`sudo -i\`. Partisi membesar sendiri pada boot pertama.
+
+          Build ini dibuat dari commit ${GITHUB_SHA} dan sudah diperiksa otomatis: kepemilikan berkas, aturan sudo, dan boot sampai desktop di emulator QEMU. Belum ada jaminan di perangkat asli. Versi paket tepatnya ada di \`packages.txt\`.
+          EOT
+
+      - name: Create the tag and the release
+        run: |
+          args=(--repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "raspi-lite $VERSION" --notes-file notes.md)
+          [ "$PRERELEASE" = true ] && args+=(--prerelease)
+          gh release create "$VERSION" "${args[@]}" \
+            dist/raspi-lite-pi1.img.gz dist/SHA256SUMS dist/packages.txt

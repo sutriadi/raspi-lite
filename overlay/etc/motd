@@ -1,0 +1,2 @@
+pi1-desktop (Alpine Linux armhf) - IceWM. Ganti password: passwd
+Pasang aplikasi: sudo apk add <nama>   Perbarui: sudo apk upgrade

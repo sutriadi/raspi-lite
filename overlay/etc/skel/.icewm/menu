@@ -1,0 +1,15 @@
+prog "Terminal (xterm)" utilities-terminal xterm
+prog "Berkas (PCManFM)" system-file-manager pcmanfm
+separator
+prog "Browser (NetSurf)" web-browser netsurf
+prog "Browser super ringan (Dillo)" web-browser dillo
+prog "Remote desktop (FreeRDP)" preferences-desktop-remote-desktop sdl-freerdp
+separator
+prog "Pengolah kata (AbiWord)" x-office-document abiword
+prog "Spreadsheet (Gnumeric)" x-office-spreadsheet gnumeric
+prog "Editor teks (Mousepad)" accessories-text-editor mousepad
+prog "PDF (MuPDF)" application-pdf mupdf
+prog "Gambar (GPicView)" image-x-generic gpicview
+separator
+prog "Monitor sistem (bottom)" utilities-system-monitor xterm -e btm
+prog "Volume (alsamixer)" audio-volume-high xterm -e alsamixer

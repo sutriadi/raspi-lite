@@ -1,0 +1,14 @@
+# RAM split: 48 MB for the GPU is enough for a 1080p framebuffer desktop
+# (no 3D). The rest (~464 MB on a 512 MB board) goes to Linux.
+gpu_mem=48
+disable_overscan=1
+# Faster boot: no rainbow splash, no 1s wait
+disable_splash=1
+boot_delay=0
+# 16-bit colour is much faster on the Pi 1 framebuffer
+framebuffer_depth=16
+# Optional mild overclock (needs a good 5V/2A supply). Uncomment to try:
+#arm_freq=800
+#core_freq=250
+#sdram_freq=400
+#over_voltage=0

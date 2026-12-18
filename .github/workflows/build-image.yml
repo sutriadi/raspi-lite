@@ -1,0 +1,75 @@
+# Builds the Raspberry Pi 1 SD card image (Alpine Linux armhf + IceWM) on a GitHub runner,
+# checks it, boots it once in QEMU and uploads it as an artifact. release.yml reuses this workflow.
+name: Build image
+
+on:
+  push:
+    branches: [main]
+    paths: ['build.sh', 'boot/**', 'overlay/**', 'ci/**', '.github/workflows/build-image.yml']
+  pull_request:
+    paths: ['build.sh', 'boot/**', 'overlay/**', 'ci/**', '.github/workflows/build-image.yml']
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      artifact-name:
+        type: string
+        default: raspi-lite-image
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-image-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends qemu-user-static binfmt-support \
+            qemu-system-arm dosfstools mtools e2fsprogs fdisk device-tree-compiler curl
+          # The ARM binfmt handler lets the build run Alpine's armhf scripts in a chroot.
+          if ! [ -e /proc/sys/fs/binfmt_misc/qemu-arm ]; then
+            mountpoint -q /proc/sys/fs/binfmt_misc || sudo mount -t binfmt_misc binfmt_misc /proc/sys/fs/binfmt_misc
+            sudo sh -c 'cat /usr/lib/binfmt.d/qemu-arm.conf > /proc/sys/fs/binfmt_misc/register'
+          fi
+          grep -q '^enabled' /proc/sys/fs/binfmt_misc/qemu-arm
+
+      - name: Build the image
+        run: sudo env WORK="$RUNNER_TEMP/work" ./build.sh "$RUNNER_TEMP/raspi-lite.img"
+
+      - name: Check the root filesystem
+        run: sudo sh ci/verify-rootfs.sh "$RUNNER_TEMP/work/rootfs"
+
+      - name: Boot the image once in QEMU
+        run: sh ci/smoke-boot.sh "$RUNNER_TEMP/raspi-lite.img" "$RUNNER_TEMP/smoke"
+
+      - name: Compress and checksum
+        run: |
+          mkdir -p dist
+          gzip -9 -c "$RUNNER_TEMP/raspi-lite.img" > dist/raspi-lite-pi1.img.gz
+          # Exact package versions in this image (Alpine's package index moves; this is the record).
+          sudo awk '/^P:/{p=substr($0,3)} /^V:/{print p " " substr($0,3)}' \
+            "$RUNNER_TEMP/work/rootfs/lib/apk/db/installed" | sort > dist/packages.txt
+          (cd dist && sha256sum raspi-lite-pi1.img.gz > SHA256SUMS && ls -l)
+
+      - name: Keep the desktop screenshot
+        if: always()
+        run: |
+          mkdir -p dist
+          cp "$RUNNER_TEMP/smoke/screen.png" dist/desktop-screenshot.png || true
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ inputs.artifact-name || 'raspi-lite-image' }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14

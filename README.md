@@ -1,0 +1,52 @@
+# raspi-lite
+
+Image SD ringan untuk **Raspberry Pi 1** (BCM2835, ARMv6, 512 MB atau 256 MB): Alpine Linux armhf,
+kernel Raspberry Pi, desktop **IceWM**, Ethernet DHCP, dan alat sistem berbasis Rust
+(uutils coreutils, sudo-rs, ripgrep, fd, bat, eza, helix).
+
+Aplikasi: NetSurf, Dillo, PCManFM, AbiWord, Gnumeric, MuPDF, Mousepad, GPicView, FreeRDP, xterm.
+
+> Status: prototipe. Diuji di emulator QEMU (boot sampai desktop). Belum diuji di Pi sungguhan.
+
+## Memakai image
+
+Unduh dari halaman [Releases](../../releases): `raspi-lite-pi1.img.gz` dan `SHA256SUMS`.
+Kartu SD minimal 2 GB (sebaiknya kelas 10). Ganti `/dev/sdX` dengan perangkat kartu SD Anda;
+perintah ini menimpa seluruh isinya.
+
+```sh
+sha256sum -c SHA256SUMS
+gunzip -c raspi-lite-pi1.img.gz | sudo dd of=/dev/sdX bs=4M status=progress conv=fsync
+```
+
+- Login otomatis sebagai `pi`, password awal `raspberry`. Segera ganti dengan `passwd`.
+- Akun `root` **terkunci**. Untuk administrator: `sudo -i` atau `sudo <perintah>` (sudo-rs, grup `wheel`).
+- Partisi root membesar sendiri sampai penuh kartu pada boot pertama.
+- `/boot/usercfg.txt` berisi pengaturan GPU/overclock (`gpu_mem=48` sudah diset).
+- Pasang aplikasi: `sudo apk add <nama>`.
+
+## Membuat rilis
+
+Semua build dan rilis lewat GitHub Actions, tidak perlu mesin lokal.
+
+- **Build** ([build-image.yml](.github/workflows/build-image.yml)): jalan otomatis pada perubahan
+  `build.sh`, `boot/`, `overlay/` atau `ci/`, dan bisa dijalankan manual. Membangun image di runner,
+  memeriksa isinya (`ci/verify-rootfs.sh`), mem-boot-nya sekali di QEMU (`ci/smoke-boot.sh`), lalu
+  mengunggah image sebagai artefak.
+- **Rilis** ([release.yml](.github/workflows/release.yml)): tab Actions, pilih *Release*, *Run workflow*,
+  isi versi seperti `v0.1.0`. Workflow membangun dan memeriksa image, membuat tag, lalu
+  membuat GitHub Release berisi `raspi-lite-pi1.img.gz`, `SHA256SUMS` dan `packages.txt` (versi
+  tepat semua paket). Mendorong tag berawalan `v` juga memicunya.
+
+## Membangun sendiri
+
+Butuh root, `qemu-user-static` dengan binfmt ARM, `dosfstools`, `mtools`, `e2fsprogs`, `fdisk`:
+
+```sh
+sudo ./build.sh raspi-lite.img
+```
+
+Isi image diatur oleh `build.sh` (daftar paket), `boot/` (konfigurasi firmware Pi dan cmdline) dan
+`overlay/` (berkas yang disalin ke root filesystem). Versi Alpine: `ALPINE_VER` (bawaan 3.25).
+Image tidak persis bisa diproduksi ulang bit demi bit karena indeks paket Alpine terus bergerak;
+`packages.txt` di tiap rilis mencatat versi yang dipakai.

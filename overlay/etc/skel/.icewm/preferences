@@ -1,0 +1,11 @@
+# Lightweight defaults for a Pi 1
+TaskBarShowCPUStatus=1
+TaskBarShowMEMStatus=1
+TaskBarShowNetStatus=1
+TaskBarShowClock=1
+TaskBarShowWorkspaces=1
+WorkspaceNames=" 1 ", " 2 "
+OpaqueMove=0
+OpaqueResize=0
+ShowProgramsMenu=1
+TerminalCommand=xterm

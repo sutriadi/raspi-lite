@@ -1,0 +1,5 @@
+XTerm*faceName: DejaVu Sans Mono
+XTerm*faceSize: 10
+XTerm*background: #1d1f21
+XTerm*foreground: #c5c8c6
+XTerm*saveLines: 1000

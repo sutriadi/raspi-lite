@@ -1,0 +1,6 @@
+# Raspberry Pi 1 (BCM2835) - pi1-desktop
+# Personal tweaks go in usercfg.txt
+kernel=vmlinuz-rpi
+initramfs initramfs-rpi followkernel
+arm_64bit=0
+include usercfg.txt

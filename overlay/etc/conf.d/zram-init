@@ -1,0 +1,10 @@
+# Compressed swap in RAM: ~128 MB of zstd/lzo swap stretches 512 MB a lot
+load_on_start=yes
+unload_on_stop=yes
+num_devices=1
+type0=swap
+flag0=
+size0=192
+maxs0=1
+algo0=lzo-rle
+labl0=zram_swap
