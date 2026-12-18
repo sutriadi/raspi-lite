@@ -1,0 +1,19 @@
+#!/bin/sh
+# Short guide to the Craft command-line tools installed in this image.
+cat <<'EOT'
+Alat Craft (baris perintah, ARMv6). Belum ada jendela/GUI; dipakai dari terminal.
+
+  gridcraft-cli   spreadsheet. Contoh:  gridcraft-cli eval '=SUM(1,2,3)*2'
+                  Bantuan lengkap:      gridcraft-cli --help
+  deckcraft-cli   presentasi (.deckcraft, .pptx). Contoh:
+                  deckcraft-cli info slide.pptx
+                  deckcraft-cli render slide.pptx --all --scale 1 keluaran/
+                  deckcraft-cli commands
+  lite-docx       DOCX <-> teks.
+                  lite-docx check
+                  lite-docx export masuk.txt baru.docx
+                  lite-docx extract masuk.docx baru.txt
+
+Untuk dokumen sehari-hari yang bergambar, pakai Mousepad (teks) atau lihat berkas dengan MuPDF.
+Versi alat ada di /etc/raspi-lite-release.
+EOT

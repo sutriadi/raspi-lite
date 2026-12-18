@@ -4,7 +4,11 @@ Image SD ringan untuk **Raspberry Pi 1** (BCM2835, ARMv6, 512 MB atau 256 MB): A
 kernel Raspberry Pi, desktop **IceWM**, Ethernet DHCP, dan alat sistem berbasis Rust
 (uutils coreutils, sudo-rs, ripgrep, fd, bat, eza, helix).
 
-Aplikasi: NetSurf, Dillo, PCManFM, AbiWord, Gnumeric, MuPDF, Mousepad, GPicView, FreeRDP, xterm.
+Aplikasi: NetSurf, Dillo, PCManFM, MuPDF, Mousepad, GPicView, FreeRDP, xterm.
+
+Alat kantor ringan (baris perintah, ARMv6, dari rilis isutriadi/gridcraft-lite, deckcraft-lite, wordcraft-lite):
+`gridcraft-cli` (spreadsheet), `deckcraft-cli` (presentasi), `lite-docx` (DOCX ke/dari teks). Belum ada versi
+berjendela. Ketik `craft-help` untuk contoh. Versi yang dipakai tercatat di `/etc/raspi-lite-release`.
 
 > Status: prototipe. Diuji di emulator QEMU (boot sampai desktop). Belum diuji di Pi sungguhan.
 

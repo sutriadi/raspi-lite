@@ -29,6 +29,20 @@ for f in usr/bin/icewm usr/bin/netsurf-gtk3 usr/bin/pcmanfm usr/bin/Xorg usr/bin
 done
 [ "$(readlink "$R/bin/ls")" = uutils ] || bad "/bin/ls is not the uutils (Rust) coreutils"
 
+for t in gridcraft-cli deckcraft-cli lite-docx craft-help; do
+  [ -x "$R/usr/local/bin/$t" ] || bad "/usr/local/bin/$t is missing"
+done
+# Static ARMv6 binaries: they must run on an emulated ARM1176 (the Pi 1 core) without the rootfs.
+if command -v qemu-arm-static >/dev/null; then
+  out=$(qemu-arm-static -cpu arm1176 "$R/usr/local/bin/gridcraft-cli" eval '=SUM(1,2,3)*2' 2>&1) || out=""
+  [ "$out" = 12 ] || bad "gridcraft-cli did not compute =SUM(1,2,3)*2 (got '$out')"
+  qemu-arm-static -cpu arm1176 "$R/usr/local/bin/deckcraft-cli" commands >/dev/null 2>&1 || bad "deckcraft-cli does not run on ARM1176"
+  qemu-arm-static -cpu arm1176 "$R/usr/local/bin/lite-docx" check >/dev/null 2>&1 || bad "lite-docx check failed on ARM1176"
+fi
+for p in abiword gnumeric; do
+  [ ! -e "$R/usr/bin/$p" ] || bad "$p is still in the image"
+done
+
 [ -s "$R/etc/raspi-lite-release" ] && grep -q '^VERSION="' "$R/etc/raspi-lite-release" || bad "/etc/raspi-lite-release is missing or has no version"
 
 [ "$fail" = 0 ] && echo "rootfs checks passed"
