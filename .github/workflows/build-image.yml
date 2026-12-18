@@ -13,6 +13,10 @@ on:
   workflow_dispatch:
   workflow_call:
     inputs:
+      version:
+        description: 'Version written into the image and into the file names, for example v0.1.0 (empty: dev)'
+        type: string
+        default: ''
       artifact-name:
         type: string
         default: raspi-lite-image
@@ -50,7 +54,9 @@ jobs:
           grep -q '^enabled' /proc/sys/fs/binfmt_misc/qemu-arm
 
       - name: Build the image
-        run: sudo env WORK="$RUNNER_TEMP/work" ./build.sh "$RUNNER_TEMP/raspi-lite.img"
+        env:
+          VERSION: ${{ inputs.version || 'dev' }}
+        run: sudo env WORK="$RUNNER_TEMP/work" RASPI_LITE_VERSION="$VERSION" ./build.sh "$RUNNER_TEMP/raspi-lite.img"
 
       - name: Check the root filesystem
         run: sudo sh ci/verify-rootfs.sh "$RUNNER_TEMP/work/rootfs"
@@ -59,13 +65,16 @@ jobs:
         run: sh ci/smoke-boot.sh "$RUNNER_TEMP/raspi-lite.img" "$RUNNER_TEMP/smoke"
 
       - name: Compress and checksum
+        env:
+          VERSION: ${{ inputs.version || 'dev' }}
         run: |
           mkdir -p dist
-          gzip -9 -c "$RUNNER_TEMP/raspi-lite.img" > dist/raspi-lite-pi1.img.gz
+          IMG="raspi-lite-pi1-$VERSION.img.gz"
+          gzip -9 -c "$RUNNER_TEMP/raspi-lite.img" > "dist/$IMG"
           # Exact package versions in this image (Alpine's package index moves; this is the record).
           sudo awk '/^P:/{p=substr($0,3)} /^V:/{print p " " substr($0,3)}' \
-            "$RUNNER_TEMP/work/rootfs/lib/apk/db/installed" | sort > dist/packages.txt
-          (cd dist && sha256sum raspi-lite-pi1.img.gz > SHA256SUMS && ls -l)
+            "$RUNNER_TEMP/work/rootfs/lib/apk/db/installed" | sort > "dist/packages-$VERSION.txt"
+          (cd dist && sha256sum "$IMG" > SHA256SUMS && ls -l)
 
       - name: Keep the desktop screenshot
         if: always()

@@ -29,5 +29,7 @@ for f in usr/bin/icewm usr/bin/netsurf-gtk3 usr/bin/pcmanfm usr/bin/Xorg usr/bin
 done
 [ "$(readlink "$R/bin/ls")" = uutils ] || bad "/bin/ls is not the uutils (Rust) coreutils"
 
+[ -s "$R/etc/raspi-lite-release" ] && grep -q '^VERSION="' "$R/etc/raspi-lite-release" || bad "/etc/raspi-lite-release is missing or has no version"
+
 [ "$fail" = 0 ] && echo "rootfs checks passed"
 exit "$fail"

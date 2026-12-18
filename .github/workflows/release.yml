@@ -30,6 +30,7 @@ jobs:
   build:
     uses: ./.github/workflows/build-image.yml
     with:
+      version: ${{ inputs.version || github.ref_name }}
       artifact-name: release-image
       upload: true
 
@@ -74,12 +75,12 @@ jobs:
 
           \`\`\`sh
           sha256sum -c SHA256SUMS
-          gunzip -c raspi-lite-pi1.img.gz | sudo dd of=/dev/sdX bs=4M status=progress conv=fsync
+          gunzip -c raspi-lite-pi1-$VERSION.img.gz | sudo dd of=/dev/sdX bs=4M status=progress conv=fsync
           \`\`\`
 
           Login otomatis sebagai \`pi\` (password awal \`raspberry\`, segera ganti dengan \`passwd\`). Akun root terkunci; untuk administrator pakai \`sudo -i\`. Partisi membesar sendiri pada boot pertama.
 
-          Build ini dibuat dari commit ${GITHUB_SHA} dan sudah diperiksa otomatis: kepemilikan berkas, aturan sudo, dan boot sampai desktop di emulator QEMU. Belum ada jaminan di perangkat asli. Versi paket tepatnya ada di \`packages.txt\`.
+          Build ini dibuat dari commit ${GITHUB_SHA} dan sudah diperiksa otomatis: kepemilikan berkas, aturan sudo, dan boot sampai desktop di emulator QEMU. Belum ada jaminan di perangkat asli. Versi paket tepatnya ada di \`packages-$VERSION.txt\`.
           EOT
 
       - name: Create the tag and the release
@@ -87,7 +88,7 @@ jobs:
           args=(--repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "raspi-lite $VERSION" --notes-file notes.md)
           [ "$PRERELEASE" = true ] && args+=(--prerelease)
           gh release create "$VERSION" "${args[@]}" \
-            dist/raspi-lite-pi1.img.gz dist/SHA256SUMS dist/packages.txt
+            dist/raspi-lite-pi1-$VERSION.img.gz dist/SHA256SUMS dist/packages-$VERSION.txt
 
   # The image is on the release now; leave nothing behind in GitHub's artifact storage. Runs even
   # when the build or the release failed.

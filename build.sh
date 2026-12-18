@@ -8,12 +8,14 @@
 #     apt install qemu-user-static binfmt-support)
 #   - curl, tar, sfdisk, mkfs.vfat (dosfstools), mtools, mke2fs (e2fsprogs >= 1.43)
 #
-# Usage: sudo ./build.sh [output.img]
+# Usage: sudo [RASPI_LITE_VERSION=v0.1.0] ./build.sh [output.img]
+# The version is recorded in /etc/raspi-lite-release and shown in the login message.
 set -eu
 
 ALPINE_VER="${ALPINE_VER:-3.25}"
 MIRROR="${MIRROR:-https://dl-cdn.alpinelinux.org/alpine}"
 OUT="${1:-pi1-desktop.img}"
+RASPI_LITE_VERSION="${RASPI_LITE_VERSION:-dev}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 WORK="${WORK:-$(mktemp -d /tmp/pi1build.XXXXXX)}"
 ROOT="$WORK/rootfs"
@@ -77,6 +79,11 @@ log "Applying overlay"
 cp -a --no-preserve=ownership "$HERE/overlay/." "$ROOT/"
 chown -R 0:0 "$ROOT/etc" "$ROOT/usr/local"
 chmod 0755 "$ROOT/usr/local/bin/"* "$ROOT/etc/local.d/"*.start
+
+log "Recording version $RASPI_LITE_VERSION"
+printf 'NAME="raspi-lite"\nVERSION="%s"\nBASE="Alpine Linux %s"\n' "$RASPI_LITE_VERSION" "$ALPINE_VER" > "$ROOT/etc/raspi-lite-release"
+printf '\nraspi-lite %s\n' "$RASPI_LITE_VERSION" >> "$ROOT/etc/motd"
+chmod 0644 "$ROOT/etc/raspi-lite-release" "$ROOT/etc/motd"
 
 log "Configuring system"
 chroot "$ROOT" /bin/sh -eu <<'EOF'

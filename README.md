@@ -10,13 +10,13 @@ Aplikasi: NetSurf, Dillo, PCManFM, AbiWord, Gnumeric, MuPDF, Mousepad, GPicView,
 
 ## Memakai image
 
-Unduh dari halaman [Releases](../../releases): `raspi-lite-pi1.img.gz` dan `SHA256SUMS`.
+Unduh dari halaman [Releases](../../releases): `raspi-lite-pi1-vX.Y.Z.img.gz` dan `SHA256SUMS`.
 Kartu SD minimal 2 GB (sebaiknya kelas 10). Ganti `/dev/sdX` dengan perangkat kartu SD Anda;
 perintah ini menimpa seluruh isinya.
 
 ```sh
 sha256sum -c SHA256SUMS
-gunzip -c raspi-lite-pi1.img.gz | sudo dd of=/dev/sdX bs=4M status=progress conv=fsync
+gunzip -c raspi-lite-pi1-vX.Y.Z.img.gz | sudo dd of=/dev/sdX bs=4M status=progress conv=fsync
 ```
 
 - Login otomatis sebagai `pi`, password awal `raspberry`. Segera ganti dengan `passwd`.
@@ -35,7 +35,7 @@ Semua build dan rilis lewat GitHub Actions, tidak perlu mesin lokal.
   mengunggah image sebagai artefak.
 - **Rilis** ([release.yml](.github/workflows/release.yml)): tab Actions, pilih *Release*, *Run workflow*,
   isi versi seperti `v0.1.0`. Workflow membangun dan memeriksa image, membuat tag, lalu
-  membuat GitHub Release berisi `raspi-lite-pi1.img.gz`, `SHA256SUMS` dan `packages.txt` (versi
+  membuat GitHub Release berisi `raspi-lite-pi1-vX.Y.Z.img.gz`, `SHA256SUMS` dan `packages-vX.Y.Z.txt` (versi
   tepat semua paket). Mendorong tag berawalan `v` juga memicunya.
 
 ## Membangun sendiri
@@ -49,4 +49,4 @@ sudo ./build.sh raspi-lite.img
 Isi image diatur oleh `build.sh` (daftar paket), `boot/` (konfigurasi firmware Pi dan cmdline) dan
 `overlay/` (berkas yang disalin ke root filesystem). Versi Alpine: `ALPINE_VER` (bawaan 3.25).
 Image tidak persis bisa diproduksi ulang bit demi bit karena indeks paket Alpine terus bergerak;
-`packages.txt` di tiap rilis mencatat versi yang dipakai.
+`packages-vX.Y.Z.txt` di tiap rilis mencatat versi yang dipakai.
