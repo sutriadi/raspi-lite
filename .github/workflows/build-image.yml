@@ -1,5 +1,7 @@
 # Builds the Raspberry Pi 1 SD card image (Alpine Linux armhf + IceWM) on a GitHub runner,
-# checks it, boots it once in QEMU and uploads it as an artifact. release.yml reuses this workflow.
+# checks it and boots it once in QEMU. It uploads the image as an artifact only when release.yml
+# calls it, and release.yml deletes that artifact when the release is done: nothing stays in
+# GitHub's artifact storage.
 name: Build image
 
 on:
@@ -14,6 +16,10 @@ on:
       artifact-name:
         type: string
         default: raspi-lite-image
+      upload:
+        description: 'Upload the image as an artifact (release.yml sets it and deletes the artifact afterwards)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -67,9 +73,10 @@ jobs:
           mkdir -p dist
           cp "$RUNNER_TEMP/smoke/screen.png" dist/desktop-screenshot.png || true
 
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - if: ${{ inputs.upload }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ inputs.artifact-name || 'raspi-lite-image' }}
           path: dist/
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 1

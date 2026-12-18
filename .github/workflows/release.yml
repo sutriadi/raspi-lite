@@ -31,6 +31,7 @@ jobs:
     uses: ./.github/workflows/build-image.yml
     with:
       artifact-name: release-image
+      upload: true
 
   publish:
     needs: build
@@ -87,3 +88,23 @@ jobs:
           [ "$PRERELEASE" = true ] && args+=(--prerelease)
           gh release create "$VERSION" "${args[@]}" \
             dist/raspi-lite-pi1.img.gz dist/SHA256SUMS dist/packages.txt
+
+  # The image is on the release now; leave nothing behind in GitHub's artifact storage. Runs even
+  # when the build or the release failed.
+  cleanup:
+    needs: [build, publish]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Delete this run's artifacts
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '.artifacts[].id' |
+            while read -r id; do
+              echo "deleting artifact $id"
+              gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$id"
+            done
