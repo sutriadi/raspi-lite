@@ -1,0 +1,6 @@
+# USB tethering from a phone (Android: rndis_host, cdc_ncm, cdc_ether; iPhone: ipheth) and USB
+# Ethernet adapters. The kernel loads the driver by itself; these rules bring the new interface up
+# and start a DHCP client on it, because /etc/network/interfaces only covers eth0 at boot.
+# eth0 (the Pi's own Ethernet) is left to the "networking" service.
+SUBSYSTEM=="net", ACTION=="add", KERNEL=="usb[0-9]*|eth[1-9]*|enx*", RUN+="/usr/local/sbin/usbnet-hotplug add $name"
+SUBSYSTEM=="net", ACTION=="remove", KERNEL=="usb[0-9]*|eth[1-9]*|enx*", RUN+="/usr/local/sbin/usbnet-hotplug remove $name"

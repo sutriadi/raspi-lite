@@ -28,6 +28,12 @@ gunzip -c raspi-lite-pi1-vX.Y.Z.img.gz | sudo dd of=/dev/sdX bs=4M status=progre
 - Partisi root membesar sendiri sampai penuh kartu pada boot pertama.
 - `/boot/usercfg.txt` berisi pengaturan GPU/overclock (`gpu_mem=48` sudah diset).
 - Pasang aplikasi: `sudo apk add <nama>`.
+- **Internet dari ponsel (USB tethering):** sambungkan ponsel dengan kabel USB data, lalu nyalakan
+  *USB tethering* di ponsel (Android: Pengaturan, Hotspot & tethering; iPhone: Hotspot Pribadi, lalu
+  ketuk *Percayai* saat diminta). Interface baru (`usb0`, `eth1`, dst.) otomatis mendapat IP lewat
+  DHCP, juga bila ponsel sudah tersambung saat boot. Cek dengan `ip addr`. Jika Ethernet juga
+  tersambung, rute lewat `eth0` didahulukan. Hotspot WiFi butuh dongle WiFi USB karena Pi 1 tidak
+  punya WiFi bawaan.
 
 ## Membuat rilis
 

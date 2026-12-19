@@ -1,0 +1,7 @@
+#!/bin/sh
+# Start DHCP on USB network interfaces (phone tethering, USB Ethernet) that were already plugged
+# in at boot: udev saw them while the root filesystem was still read-only.
+for d in /sys/class/net/usb[0-9]* /sys/class/net/eth[1-9]* /sys/class/net/enx*; do
+	[ -e "$d" ] && /usr/local/sbin/usbnet-hotplug add "${d##*/}"
+done
+exit 0

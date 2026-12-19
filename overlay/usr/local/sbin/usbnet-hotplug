@@ -1,0 +1,44 @@
+#!/bin/sh
+# Called by udev (/etc/udev/rules.d/90-usb-tethering.rules) when a USB network interface appears
+# or disappears: a phone in USB tethering mode or a USB Ethernet adapter.
+# On "add" it starts udhcpc on the interface; on "remove" it stops it.
+# An interface that has its own stanza in /etc/network/interfaces is left alone (ifup/ifdown).
+# Usage: usbnet-hotplug add|remove IFACE
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+action="$1" iface="$2"
+case "$iface" in ''|*[!A-Za-z0-9_.-]*) exit 1 ;; esac
+pid="/run/udhcpc-hotplug.$iface.pid"
+
+if grep -qE "^[[:space:]]*iface[[:space:]]+$iface([[:space:]]|\$)" /etc/network/interfaces 2>/dev/null; then
+	exit 0
+fi
+
+case "$action" in
+add)
+	# During early boot (udev replaying events) the root filesystem is still read-only, so
+	# udhcpc could not write /etc/resolv.conf. /etc/local.d/20-usbnet.start calls us again
+	# once the system is up.
+	if awk '$2 == "/" { o = $4 } END { exit !(o ~ /^ro(,|$)/) }' /proc/mounts; then
+		exit 0
+	fi
+	if [ -f "$pid" ] && kill -0 "$(cat "$pid")" 2>/dev/null; then
+		exit 0   # already running
+	fi
+	logger -t usbnet-hotplug "$iface appeared, starting DHCP"
+	ip link set dev "$iface" up
+	# udhcpc keeps retrying until the phone answers (tethering may be switched on later) and
+	# renews the lease; default.script sets the address, the default route and resolv.conf.
+	start-stop-daemon -S -b -m -p "$pid" -x /sbin/udhcpc -- \
+		-f -S -i "$iface" -x hostname:"$(cat /etc/hostname 2>/dev/null || echo raspi)"
+	;;
+remove)
+	logger -t usbnet-hotplug "$iface removed, stopping DHCP"
+	start-stop-daemon -K -p "$pid" -x /sbin/udhcpc 2>/dev/null
+	rm -f "$pid"
+	;;
+*)
+	echo "usage: $0 add|remove IFACE" >&2
+	exit 2
+	;;
+esac
+exit 0

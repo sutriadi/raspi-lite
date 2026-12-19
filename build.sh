@@ -26,7 +26,8 @@ PKGS_BASE="alpine-base openrc busybox-openrc busybox-mdev-openrc eudev eudev-ope
   linux-rpi raspberrypi-bootloader mkinitfs
   e2fsprogs e2fsprogs-extra dosfstools cloud-utils-growpart sfdisk
   chrony tzdata zram-init dbus dbus-x11 ca-certificates
-  alsa-utils alsa-lib"
+  alsa-utils alsa-lib
+  usbmuxd usbmuxd-udev libimobiledevice-progs"   # iPhone USB tethering (pairing via usbmuxd)
 PKGS_RUST="uutils-coreutils sudo-rs ripgrep fd bat eza bottom helix"   # (rs)
 PKGS_X="xorg-server xf86-video-fbdev xf86-input-libinput xinit xrdb setxkbmap xset xsetroot
   icewm font-dejavu adwaita-icon-theme xdg-utils"
@@ -97,7 +98,7 @@ log "Applying overlay"
 # owned by uid 1000 would belong to user "pi" on the Pi and allow privilege escalation.
 cp -a --no-preserve=ownership "$HERE/overlay/." "$ROOT/"
 chown -R 0:0 "$ROOT/etc" "$ROOT/usr/local"
-chmod 0755 "$ROOT/usr/local/bin/"* "$ROOT/etc/local.d/"*.start
+chmod 0755 "$ROOT/usr/local/bin/"* "$ROOT/usr/local/sbin/"* "$ROOT/etc/local.d/"*.start
 
 log "Recording version $RASPI_LITE_VERSION"
 printf 'NAME="raspi-lite"\nVERSION="%s"\nBASE="Alpine Linux %s"\n' "$RASPI_LITE_VERSION" "$ALPINE_VER" > "$ROOT/etc/raspi-lite-release"
