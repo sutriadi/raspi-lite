@@ -43,6 +43,17 @@ for p in abiword gnumeric; do
   [ ! -e "$R/usr/bin/$p" ] || bad "$p is still in the image"
 done
 
+# USB tethering from a phone: the drivers, the udev rule that starts DHCP, and usbmuxd for iPhones.
+K=$(ls -d "$R"/lib/modules/*/ 2>/dev/null | head -1)
+for m in rndis_host cdc_ether cdc_ncm ipheth; do
+  [ -n "$K" ] && find "$K" -name "$m.ko*" | grep -q . || bad "kernel module $m is missing"
+done
+[ -f "$R/etc/udev/rules.d/90-usb-tethering.rules" ] || bad "missing the USB tethering udev rule"
+for f in usr/local/sbin/usbnet-hotplug etc/local.d/20-usbnet.start; do
+  [ "$(stat -c '%a %u' "$R/$f" 2>/dev/null)" = "755 0" ] || bad "/$f must be 0755 root"
+done
+[ -x "$R/usr/sbin/usbmuxd" ] && [ -f "$R/usr/lib/udev/rules.d/39-usbmuxd.rules" ] || bad "usbmuxd or its udev rule is missing"
+
 [ -s "$R/etc/raspi-lite-release" ] && grep -q '^VERSION="' "$R/etc/raspi-lite-release" || bad "/etc/raspi-lite-release is missing or has no version"
 
 [ "$fail" = 0 ] && echo "rootfs checks passed"
