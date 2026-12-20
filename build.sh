@@ -27,19 +27,12 @@ PKGS_BASE="alpine-base openrc busybox-openrc busybox-mdev-openrc eudev eudev-ope
   e2fsprogs e2fsprogs-extra dosfstools cloud-utils-growpart sfdisk
   chrony tzdata zram-init dbus dbus-x11 ca-certificates
   alsa-utils alsa-lib
-  usbmuxd usbmuxd-udev libimobiledevice-progs
-  dropbear dropbear-openrc"   # iPhone USB tethering (pairing via usbmuxd)
+  dropbear dropbear-openrc"
 PKGS_RUST="uutils-coreutils sudo-rs ripgrep fd bat eza bottom helix"   # (rs)
 PKGS_X="xorg-server xf86-video-fbdev xf86-input-libinput xinit xrdb setxkbmap xset xsetroot
   icewm font-dejavu adwaita-icon-theme xdg-utils"
-PKGS_APPS="xterm pcmanfm mousepad netsurf dillo
-  mupdf-x11 gpicview mpg123 freerdp htop"
-
-# ARMv6 command-line tools from the Craft "lite" ports (built and checked by their own workflows).
-# Pinned releases; each file is verified against the SHA256SUMS-cli published with it.
-GRIDCRAFT_VER="${GRIDCRAFT_VER:-v0.1.0}"   # isutriadi/gridcraft-lite: gridcraft-cli (spreadsheets)
-DECKCRAFT_VER="${DECKCRAFT_VER:-v0.1.0}"   # isutriadi/deckcraft-lite: deckcraft-cli (presentations)
-WORDCRAFT_VER="${WORDCRAFT_VER:-v0.1.0}"   # isutriadi/wordcraft-lite: lite_docx (DOCX <-> text)
+PKGS_APPS="xterm pcmanfm mousepad
+  mupdf-x11 mpg123 freerdp htop"
 
 EXTRA_PKGS="${EXTRA_PKGS:-}"
 PKGS="$PKGS_BASE $PKGS_RUST $PKGS_X $PKGS_APPS $EXTRA_PKGS"
@@ -81,19 +74,6 @@ trap 'umount "$ROOT/proc" "$ROOT/dev" 2>/dev/null || true' EXIT
 # shellcheck disable=SC2086
 $APK --arch armhf --root "$ROOT" -U --no-cache add $PKGS
 
-log "Fetching the Craft ARMv6 tools"
-fetch_tool() {  # repo version asset installed-name
-  d="$WORK/tools/$1"; mkdir -p "$d"
-  for f in "$3" SHA256SUMS-cli; do
-    curl -fsSL -o "$d/$f" "https://github.com/isutriadi/$1/releases/download/$2/$f"
-  done
-  (cd "$d" && grep " $3\$" SHA256SUMS-cli | sha256sum -c -)
-  install -D -m 0755 "$d/$3" "$ROOT/usr/local/bin/$4"
-}
-fetch_tool gridcraft-lite "$GRIDCRAFT_VER" gridcraft-cli-armv6-musl gridcraft-cli
-fetch_tool deckcraft-lite "$DECKCRAFT_VER" deckcraft-cli-armv6-musl deckcraft-cli
-fetch_tool wordcraft-lite "$WORDCRAFT_VER" lite_docx-armv6-musl lite-docx
-
 log "Applying overlay"
 # Never carry the build user's uid/gid into the image: files in /etc and /usr/local/bin that are
 # owned by uid 1000 would belong to user "pi" on the Pi and allow privilege escalation.
@@ -103,7 +83,6 @@ chmod 0755 "$ROOT/usr/local/bin/"* "$ROOT/usr/local/sbin/"* "$ROOT/etc/local.d/"
 
 log "Recording version $RASPI_LITE_VERSION"
 printf 'NAME="raspi-lite"\nVERSION="%s"\nBASE="Alpine Linux %s"\n' "$RASPI_LITE_VERSION" "$ALPINE_VER" > "$ROOT/etc/raspi-lite-release"
-printf 'GRIDCRAFT_LITE="%s"\nDECKCRAFT_LITE="%s"\nWORDCRAFT_LITE="%s"\n' "$GRIDCRAFT_VER" "$DECKCRAFT_VER" "$WORDCRAFT_VER" >> "$ROOT/etc/raspi-lite-release"
 printf '\nraspi-lite %s\n' "$RASPI_LITE_VERSION" >> "$ROOT/etc/motd"
 chmod 0644 "$ROOT/etc/raspi-lite-release" "$ROOT/etc/motd"
 

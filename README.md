@@ -4,11 +4,8 @@ Image SD ringan untuk **Raspberry Pi 1** (BCM2835, ARMv6, 512 MB atau 256 MB): A
 kernel Raspberry Pi, desktop **IceWM**, Ethernet DHCP, dan alat sistem berbasis Rust
 (uutils coreutils, sudo-rs, ripgrep, fd, bat, eza, helix).
 
-Aplikasi: NetSurf, Dillo, PCManFM, MuPDF, Mousepad, GPicView, FreeRDP, xterm.
-
-Alat kantor ringan (baris perintah, ARMv6, dari rilis isutriadi/gridcraft-lite, deckcraft-lite, wordcraft-lite):
-`gridcraft-cli` (spreadsheet), `deckcraft-cli` (presentasi), `lite-docx` (DOCX ke/dari teks). Belum ada versi
-berjendela. Ketik `craft-help` untuk contoh. Versi yang dipakai tercatat di `/etc/raspi-lite-release`.
+Aplikasi: PCManFM, MuPDF, Mousepad, FreeRDP, xterm. Browser, penampil gambar, dan alat kantor tidak ikut
+dipasang; pasang sendiri sesuai kebutuhan, misalnya `sudo apk add netsurf` (butuh internet, lihat USB tethering di bawah).
 
 > Status: prototipe. Diuji di emulator QEMU (boot sampai desktop). Belum diuji di Pi sungguhan.
 
@@ -33,8 +30,7 @@ gunzip -c raspi-lite-pi1-vX.Y.Z.img.gz | sudo dd of=/dev/sdX bs=4M status=progre
   bila Pi tersambung ke jaringan yang tidak sepenuhnya Anda percaya.
 - Pasang aplikasi: `sudo apk add <nama>`.
 - **Internet dari ponsel (USB tethering):** sambungkan ponsel dengan kabel USB data, lalu nyalakan
-  *USB tethering* di ponsel (Android: Pengaturan, Hotspot & tethering; iPhone: Hotspot Pribadi, lalu
-  ketuk *Percayai* saat diminta). Interface baru (`usb0`, `eth1`, dst.) otomatis mendapat IP lewat
+  *USB tethering* di ponsel (Android: Pengaturan, Hotspot & tethering). Interface baru (`usb0`, `eth1`, dst.) otomatis mendapat IP lewat
   DHCP, juga bila ponsel sudah tersambung saat boot. Cek dengan `ip addr`. Jika Ethernet juga
   tersambung, rute lewat `eth0` didahulukan. Hotspot WiFi butuh dongle WiFi USB karena Pi 1 tidak
   punya WiFi bawaan.

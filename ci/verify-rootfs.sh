@@ -23,27 +23,21 @@ grep -qE '^root:[!*]' "$R/etc/shadow" || bad "root account is not locked"
 grep -qE '^pi:\$' "$R/etc/shadow" || bad "pi has no password"
 
 # The pieces the desktop needs.
-for f in usr/bin/icewm usr/bin/netsurf-gtk3 usr/bin/pcmanfm usr/bin/Xorg usr/bin/startx \
+for f in usr/bin/icewm usr/bin/pcmanfm usr/bin/Xorg usr/bin/startx \
          etc/skel/.xinitrc etc/skel/.profile etc/inittab etc/fstab; do
 	[ -e "$R/$f" ] || [ -L "$R/$f" ] || bad "missing /$f"
 done
 [ "$(readlink "$R/bin/ls")" = uutils ] || bad "/bin/ls is not the uutils (Rust) coreutils"
 
-for t in gridcraft-cli deckcraft-cli lite-docx craft-help; do
-  [ -x "$R/usr/local/bin/$t" ] || bad "/usr/local/bin/$t is missing"
-done
-# Static ARMv6 binaries: they must run on an emulated ARM1176 (the Pi 1 core) without the rootfs.
-if command -v qemu-arm-static >/dev/null; then
-  out=$(qemu-arm-static -cpu arm1176 "$R/usr/local/bin/gridcraft-cli" eval '=SUM(1,2,3)*2' 2>&1) || out=""
-  [ "$out" = 12 ] || bad "gridcraft-cli did not compute =SUM(1,2,3)*2 (got '$out')"
-  qemu-arm-static -cpu arm1176 "$R/usr/local/bin/deckcraft-cli" commands >/dev/null 2>&1 || bad "deckcraft-cli does not run on ARM1176"
-  qemu-arm-static -cpu arm1176 "$R/usr/local/bin/lite-docx" check >/dev/null 2>&1 || bad "lite-docx check failed on ARM1176"
-fi
-for p in abiword gnumeric; do
+# Removed on purpose: browsers, the image viewer and the Craft tools are installed by the user.
+for p in abiword gnumeric netsurf-gtk3 netsurf dillo gpicview; do
   [ ! -e "$R/usr/bin/$p" ] || bad "$p is still in the image"
 done
+for t in gridcraft-cli deckcraft-cli lite-docx craft-help; do
+  [ ! -e "$R/usr/local/bin/$t" ] || bad "/usr/local/bin/$t is still in the image"
+done
 
-# USB tethering from a phone: the drivers, the udev rule that starts DHCP, and usbmuxd for iPhones.
+# USB tethering from an Android phone: the drivers and the udev rule that starts DHCP.
 K=$(ls -d "$R"/lib/modules/*/ 2>/dev/null | head -1)
 for m in rndis_host cdc_ether cdc_ncm ipheth; do
   [ -n "$K" ] && find "$K" -name "$m.ko*" | grep -q . || bad "kernel module $m is missing"
@@ -52,7 +46,6 @@ done
 for f in usr/local/sbin/usbnet-hotplug etc/local.d/20-usbnet.start; do
   [ "$(stat -c '%a %u' "$R/$f" 2>/dev/null)" = "755 0" ] || bad "/$f must be 0755 root"
 done
-[ -x "$R/usr/sbin/usbmuxd" ] && [ -f "$R/usr/lib/udev/rules.d/39-usbmuxd.rules" ] || bad "usbmuxd or its udev rule is missing"
 
 # SSH: dropbear starts at boot; host keys are made on the Pi at first start, never shipped in the image.
 [ -x "$R/usr/sbin/dropbear" ] && [ -L "$R/etc/runlevels/default/dropbear" ] || bad "dropbear is not installed or not enabled at boot"
