@@ -1,0 +1,3 @@
+# SSH server (dropbear). Host keys are generated on the first boot. Root login is off (root is locked
+# anyway): log in as "pi" and use sudo.
+DROPBEAR_OPTS="-w"

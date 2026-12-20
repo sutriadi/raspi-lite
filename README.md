@@ -27,6 +27,10 @@ gunzip -c raspi-lite-pi1-vX.Y.Z.img.gz | sudo dd of=/dev/sdX bs=4M status=progre
 - Akun `root` **terkunci**. Untuk administrator: `sudo -i` atau `sudo <perintah>` (sudo-rs, grup `wheel`).
 - Partisi root membesar sendiri sampai penuh kartu pada boot pertama.
 - `/boot/usercfg.txt` berisi pengaturan GPU/overclock (`gpu_mem=48` sudah diset).
+- **SSH** (dropbear) aktif sejak boot: `ssh pi@<alamat-ip>` (login root dimatikan; pakai `sudo`). Kunci host dibuat
+  di Pi pada boot pertama, jadi boot pertama bisa memakan beberapa menit sebelum SSH siap, dan tiap kartu SD
+  punya kunci sendiri. Password awal `raspberry` berlaku juga untuk SSH: **segera ganti dengan `passwd`**
+  bila Pi tersambung ke jaringan yang tidak sepenuhnya Anda percaya.
 - Pasang aplikasi: `sudo apk add <nama>`.
 - **Internet dari ponsel (USB tethering):** sambungkan ponsel dengan kabel USB data, lalu nyalakan
   *USB tethering* di ponsel (Android: Pengaturan, Hotspot & tethering; iPhone: Hotspot Pribadi, lalu

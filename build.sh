@@ -27,7 +27,8 @@ PKGS_BASE="alpine-base openrc busybox-openrc busybox-mdev-openrc eudev eudev-ope
   e2fsprogs e2fsprogs-extra dosfstools cloud-utils-growpart sfdisk
   chrony tzdata zram-init dbus dbus-x11 ca-certificates
   alsa-utils alsa-lib
-  usbmuxd usbmuxd-udev libimobiledevice-progs"   # iPhone USB tethering (pairing via usbmuxd)
+  usbmuxd usbmuxd-udev libimobiledevice-progs
+  dropbear dropbear-openrc"   # iPhone USB tethering (pairing via usbmuxd)
 PKGS_RUST="uutils-coreutils sudo-rs ripgrep fd bat eza bottom helix"   # (rs)
 PKGS_X="xorg-server xf86-video-fbdev xf86-input-libinput xinit xrdb setxkbmap xset xsetroot
   icewm font-dejavu adwaita-icon-theme xdg-utils"
@@ -111,7 +112,7 @@ chroot "$ROOT" /bin/sh -eu <<'EOF'
 for s in devfs dmesg; do rc-update add $s sysinit; done
 for s in udev udev-trigger udev-settle; do rc-update add $s sysinit; done
 for s in modules sysctl hostname bootmisc syslog swclock networking seedrng; do rc-update add $s boot; done
-for s in udev-postmount chronyd dbus zram-init local; do rc-update add $s default; done
+for s in udev-postmount chronyd dbus dropbear zram-init local; do rc-update add $s default; done
 for s in mount-ro killprocs savecache; do rc-update add $s shutdown; done
 
 # sudo-rs only reads /etc/sudoers; the rule lives there, root-owned and read-only

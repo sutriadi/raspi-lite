@@ -54,6 +54,10 @@ for f in usr/local/sbin/usbnet-hotplug etc/local.d/20-usbnet.start; do
 done
 [ -x "$R/usr/sbin/usbmuxd" ] && [ -f "$R/usr/lib/udev/rules.d/39-usbmuxd.rules" ] || bad "usbmuxd or its udev rule is missing"
 
+# SSH: dropbear starts at boot; host keys are made on the Pi at first start, never shipped in the image.
+[ -x "$R/usr/sbin/dropbear" ] && [ -L "$R/etc/runlevels/default/dropbear" ] || bad "dropbear is not installed or not enabled at boot"
+ls "$R"/etc/dropbear/dropbear_*_host_key >/dev/null 2>&1 && bad "SSH host keys must not be baked into the image"
+
 [ -s "$R/etc/raspi-lite-release" ] && grep -q '^VERSION="' "$R/etc/raspi-lite-release" || bad "/etc/raspi-lite-release is missing or has no version"
 
 [ "$fail" = 0 ] && echo "rootfs checks passed"
