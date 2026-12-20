@@ -14,6 +14,7 @@ set -eu
 
 ALPINE_VER="${ALPINE_VER:-3.25}"
 MIRROR="${MIRROR:-https://dl-cdn.alpinelinux.org/alpine}"
+APKREPO="${APKREPO:-https://apkrepo.sutriadi.com}"
 OUT="${1:-pi1-desktop.img}"
 RASPI_LITE_VERSION="${RASPI_LITE_VERSION:-dev}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -62,6 +63,9 @@ $APK --arch armhf $REPOS -U --allow-untrusted --root "$ROOT" --initdb add alpine
 
 mkdir -p "$ROOT/etc/apk" "$ROOT/etc/mkinitfs"
 printf '%s\n' "$MIRROR/v$ALPINE_VER/main" "$MIRROR/v$ALPINE_VER/community" > "$ROOT/etc/apk/repositories"
+# The author's own package repository (rfm, rpad, ...). It is public; trust comes from the signed
+# APKINDEX, so its public key (overlay/etc/apk/keys/sutriadi-apkrepo.rsa.pub) is installed with the overlay.
+echo "$APKREPO/v$ALPINE_VER/main" >> "$ROOT/etc/apk/repositories"
 # initramfs only needs to find an ext4 root on the SD card
 echo 'features="base ext4 mmc"' > "$ROOT/etc/mkinitfs/mkinitfs.conf"
 

@@ -42,7 +42,9 @@ gunzip -c raspi-lite-pi1-vX.Y.Z.img.gz | sudo dd of=/dev/sdX bs=4M status=progre
   bila Pi tersambung ke jaringan yang tidak sepenuhnya Anda percaya.
 - Salin dari xterm: blok teks dengan mouse (otomatis tersalin), lalu tempel di Mousepad dengan Ctrl+V; di xterm
   tempel dengan klik tombol tengah atau Shift+Insert.
-- Pasang aplikasi: `sudo apk add <nama>`.
+- Pasang aplikasi: `sudo apk add <nama>`. Repo paket sendiri [apkrepo.sutriadi.com](https://apkrepo.sutriadi.com)
+  (`rfm`, `rpad`, `rsol`; Alpine 3.25 armhf) sudah terdaftar di `/etc/apk/repositories` beserta kuncinya;
+  jalankan `sudo apk update` lalu `sudo apk add rfm`.
 - **Internet dari ponsel (USB tethering):** sambungkan ponsel dengan kabel USB data, lalu nyalakan
   *USB tethering* di ponsel (Android: Pengaturan, Hotspot & tethering). Interface baru (`usb0`, `eth1`, dst.) otomatis mendapat IP lewat
   DHCP, juga bila ponsel sudah tersambung saat boot. Cek dengan `ip addr`. Jika Ethernet juga

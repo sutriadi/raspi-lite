@@ -51,6 +51,10 @@ done
 [ -x "$R/usr/sbin/dropbear" ] && [ -L "$R/etc/runlevels/default/dropbear" ] || bad "dropbear is not installed or not enabled at boot"
 ls "$R"/etc/dropbear/dropbear_*_host_key >/dev/null 2>&1 && bad "SSH host keys must not be baked into the image"
 
+# The author's package repository and its signing key.
+grep -qx 'https://apkrepo.sutriadi.com/v[0-9.]*/main' "$R/etc/apk/repositories" || bad "apkrepo.sutriadi.com is not in /etc/apk/repositories"
+[ -s "$R/etc/apk/keys/sutriadi-apkrepo.rsa.pub" ] || bad "the apkrepo public key is missing from /etc/apk/keys"
+
 [ -s "$R/etc/raspi-lite-release" ] && grep -q '^VERSION="' "$R/etc/raspi-lite-release" || bad "/etc/raspi-lite-release is missing or has no version"
 
 [ "$fail" = 0 ] && echo "rootfs checks passed"
