@@ -66,6 +66,10 @@ printf '%s\n' "$MIRROR/v$ALPINE_VER/main" "$MIRROR/v$ALPINE_VER/community" > "$R
 # The author's own package repository (rfm, rpad, ...). It is public; trust comes from the signed
 # APKINDEX, so its public key (overlay/etc/apk/keys/sutriadi-apkrepo.rsa.pub) is installed with the overlay.
 echo "$APKREPO/v$ALPINE_VER/main" >> "$ROOT/etc/apk/repositories"
+# apk already checks that repository's signature while the packages below are installed, before the
+# overlay is copied, so the key has to be in place now.
+mkdir -p "$ROOT/etc/apk/keys"
+cp "$HERE/overlay/etc/apk/keys/"*.rsa.pub "$ROOT/etc/apk/keys/"
 # initramfs only needs to find an ext4 root on the SD card
 echo 'features="base ext4 mmc"' > "$ROOT/etc/mkinitfs/mkinitfs.conf"
 
