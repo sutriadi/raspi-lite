@@ -1,0 +1,73 @@
+#!/bin/sh
+# Called by udev (/etc/udev/rules.d/91-usb-disk.rules) when a USB drive or partition appears or
+# disappears. On "add" it mounts the filesystem on /media/<label>, writable by user pi; on "remove"
+# (pulled out without ejecting) it cleans up the mount. /run/usbdisk/<device> holds the mount point.
+# Usage: usbdisk-hotplug add|remove DEVICE     (DEVICE without /dev, for example sda1)
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+action="$1" dev="$2"
+case "$dev" in sd[a-z]*) ;; *) exit 1 ;; esac
+case "$dev" in *[!a-z0-9]*) exit 1 ;; esac
+state=/run/usbdisk
+
+log() { logger -t usbdisk "$*"; }
+
+# udev kills handlers that take long (a big or dirty drive can), so do the work in the background.
+if [ "$3" != now ]; then
+	setsid "$0" "$action" "$dev" now </dev/null >/dev/null 2>&1 &
+	exit 0
+fi
+
+mkdir -p "$state"
+exec 9>"$state/.lock"
+flock 9
+
+case "$action" in
+add)
+	# Early in the boot the root filesystem is read-only; /etc/local.d/30-usbdisk.start calls again.
+	awk '$2 == "/" { o = $4 } END { exit !(o ~ /^ro(,|$)/) }' /proc/mounts && exit 0
+	sys=$(readlink -f "/sys/class/block/$dev") || exit 0
+	case "$sys" in */usb[0-9]*) ;; *) exit 0 ;; esac
+	ls -d "$sys/$dev"[0-9]* >/dev/null 2>&1 && exit 0      # a disk with partitions: mount those
+	grep -q "^/dev/$dev " /proc/mounts && exit 0
+
+	type=$(blkid -p -s TYPE -o value "/dev/$dev")
+	own="uid=$(id -u pi),gid=$(id -g pi)"
+	case "$type" in
+	vfat) opts="$own,utf8,flush" ;;
+	exfat | ntfs) opts="$own" ;;
+	ext2 | ext3 | ext4) opts=noatime ;;
+	iso9660 | udf) opts=ro ;;
+	*) exit 0 ;;
+	esac
+
+	label=$(blkid -p -s LABEL -o value "/dev/$dev" | tr -c 'A-Za-z0-9._\n-' _ | head -n 1)
+	case "$label" in '' | .* | -*) label="usb-$dev" ;; esac
+	dir="/media/$label"
+	# Name already taken by another drive or by a directory with files in it
+	if mountpoint -q "$dir" || [ -n "$(ls -A "$dir" 2>/dev/null)" ]; then dir="$dir-$dev"; fi
+	mkdir -p "$dir"
+	try() { err=$(mount -o "nosuid,nodev,$1" "/dev/$dev" "$dir" 2>&1); }
+	# The kernel refuses to write to an NTFS volume that Windows did not close cleanly, and "mount"
+	# then fails as a whole: mount it read-only instead.
+	if try "$opts" || { [ "$type" = ntfs ] && try "$opts,ro"; }; then
+		echo "$dir" > "$state/$dev"
+		log "/dev/$dev ($type) mounted on $dir ($(awk -v d="/dev/$dev" '$1 == d { print substr($4, 1, 2) }' /proc/mounts))"
+	else
+		rmdir "$dir"
+		log "cannot mount /dev/$dev ($type): $err"
+	fi
+	;;
+remove)
+	[ -f "$state/$dev" ] || exit 0
+	dir=$(cat "$state/$dev")
+	umount -l "$dir" 2>/dev/null
+	rmdir "$dir" 2>/dev/null
+	rm -f "$state/$dev"
+	log "/dev/$dev was removed without ejecting, $dir cleaned up"
+	;;
+*)
+	echo "usage: $0 add|remove DEVICE" >&2
+	exit 2
+	;;
+esac
+exit 0

@@ -28,15 +28,19 @@ PKGS_BASE="alpine-base openrc busybox-openrc busybox-mdev-openrc eudev eudev-ope
   e2fsprogs e2fsprogs-extra dosfstools cloud-utils-growpart sfdisk
   chrony tzdata zram-init dbus dbus-x11 ca-certificates
   alsa-utils alsa-lib
-  dropbear dropbear-openrc"
+  dropbear dropbear-openrc
+  nano mc"
+# USB drives: vfat, exFAT and NTFS are read and written by the kernel's own drivers. These packages
+# recognise the filesystem type (util-linux mount, blkid, lsblk) and check or format it.
+PKGS_FS="mount blkid lsblk exfatprogs ntfs-3g-progs"
 PKGS_RUST="uutils-coreutils sudo-rs ripgrep fd bat eza bottom helix"   # (rs)
 PKGS_X="xorg-server xf86-video-fbdev xf86-input-libinput xinit xrdb setxkbmap xset xsetroot
-  icewm font-dejavu adwaita-icon-theme xdg-utils"
+  icewm dmenu font-dejavu adwaita-icon-theme xdg-utils"
 PKGS_APPS="xterm pcmanfm mousepad
   mupdf-x11 mpg123 freerdp htop"
 
 EXTRA_PKGS="${EXTRA_PKGS:-}"
-PKGS="$PKGS_BASE $PKGS_RUST $PKGS_X $PKGS_APPS $EXTRA_PKGS"
+PKGS="$PKGS_BASE $PKGS_FS $PKGS_RUST $PKGS_X $PKGS_APPS $EXTRA_PKGS"
 
 log() { printf '\n==> %s\n' "$*"; }
 
@@ -104,9 +108,9 @@ for s in mount-ro killprocs savecache; do rc-update add $s shutdown; done
 
 # sudo-rs only reads /etc/sudoers; the rule lives there, root-owned and read-only
 printf 'root ALL=(ALL:ALL) ALL\n%%wheel ALL=(ALL:ALL) ALL\n' > /etc/sudoers
-# Lets the IceWM menu shut down and reboot without a password. Must come after the %wheel
+# Lets the IceWM menu shut down, reboot and eject USB drives without a password. Must come after the %wheel
 # rule (last match wins); the trailing "" allows no arguments at all.
-echo '%wheel ALL=(root) NOPASSWD: /sbin/poweroff "", /sbin/reboot ""' >> /etc/sudoers
+echo '%wheel ALL=(root) NOPASSWD: /sbin/poweroff "", /sbin/reboot "", /usr/local/sbin/usbdisk-eject ""' >> /etc/sudoers
 chmod 0440 /etc/sudoers
 adduser -D -s /bin/ash -G users pi
 for g in wheel audio video input netdev; do addgroup pi $g 2>/dev/null || true; done

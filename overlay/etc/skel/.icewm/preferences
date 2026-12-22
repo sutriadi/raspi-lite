@@ -9,7 +9,11 @@ OpaqueMove=0
 OpaqueResize=0
 ShowProgramsMenu=1
 TerminalCommand=xterm
+# "Run..." in the menu, also on Alt+F2 (see keys): type a program name, Enter starts it
+RunCommand="dmenu_run -b -p Jalankan: -fn monospace:size=11"
 # Alpine has no systemctl/loginctl (IceWM's defaults), so call busybox directly.
-# Passwordless rule for exactly these two commands: /etc/sudoers (see build.sh)
+# Passwordless rule for these commands: /etc/sudoers (see build.sh)
 ShutdownCommand="sudo -n /sbin/poweroff"
 RebootCommand="sudo -n /sbin/reboot"
+# Alt+F2 opens Run... (keys), so take it away from "show window on all workspaces"
+KeyWinOccupyAll=""

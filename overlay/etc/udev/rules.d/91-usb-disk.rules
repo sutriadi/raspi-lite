@@ -1,0 +1,4 @@
+# Mount USB drives under /media when they are plugged in. Nothing is opened on the desktop.
+# usbdisk-hotplug decides what is mounted (only USB, only known filesystems).
+SUBSYSTEM=="block", ACTION=="add", KERNEL=="sd[a-z]*", RUN+="/usr/local/sbin/usbdisk-hotplug add $name"
+SUBSYSTEM=="block", ACTION=="remove", KERNEL=="sd[a-z]*", RUN+="/usr/local/sbin/usbdisk-hotplug remove $name"
