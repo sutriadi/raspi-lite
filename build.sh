@@ -100,6 +100,9 @@ for s in mount-ro killprocs savecache; do rc-update add $s shutdown; done
 
 # sudo-rs only reads /etc/sudoers; the rule lives there, root-owned and read-only
 printf 'root ALL=(ALL:ALL) ALL\n%%wheel ALL=(ALL:ALL) ALL\n' > /etc/sudoers
+# Lets the IceWM menu shut down and reboot without a password. Must come after the %wheel
+# rule (last match wins); the trailing "" allows no arguments at all.
+echo '%wheel ALL=(root) NOPASSWD: /sbin/poweroff "", /sbin/reboot ""' >> /etc/sudoers
 chmod 0440 /etc/sudoers
 adduser -D -s /bin/ash -G users pi
 for g in wheel audio video input netdev; do addgroup pi $g 2>/dev/null || true; done

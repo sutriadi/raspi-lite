@@ -9,3 +9,7 @@ OpaqueMove=0
 OpaqueResize=0
 ShowProgramsMenu=1
 TerminalCommand=xterm
+# Alpine has no systemctl/loginctl (IceWM's defaults), so call busybox directly.
+# Passwordless rule for exactly these two commands: /etc/sudoers (see build.sh)
+ShutdownCommand="sudo -n /sbin/poweroff"
+RebootCommand="sudo -n /sbin/reboot"
