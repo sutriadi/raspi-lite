@@ -1,7 +1,26 @@
 #!/bin/sh
-# First boot: set the password of user "pi". There is no default password, so this cannot be
-# skipped; Ctrl+C is ignored and an unfinished run is repeated at the next boot.
+# First boot: the welcome window of Ruztpi Control Panel asks for a name, password, time zone and
+# keyboard layout. If it cannot run, a text prompt asks for the password instead. There is no
+# default password, so this cannot be skipped: Ctrl+C is ignored and an unfinished run is repeated
+# at the next boot.
 trap '' INT QUIT TSTP
+
+password_set() { grep -q '^pi:\$' /etc/shadow; }
+finish() {
+	rm -f /etc/ruztpi-first-boot
+	sync
+	exit 0
+}
+
+# xinit does not pass on the exit status of its program, hence the marker.
+ok=/run/ruztpi-welcome-ok
+rm -f "$ok"
+if [ -e /dev/fb0 ]; then
+	LANG="${LANG:-id_ID.UTF-8}" xinit /bin/sh -c "rcontrol welcome pi && : > $ok" \
+		-- -nolisten tcp vt1 >/run/ruztpi-welcome.log 2>&1
+	[ -e "$ok" ] && password_set && finish
+fi
+
 name=$(cat /etc/ruztpi-name 2>/dev/null)
 printf '\033[2J\033[H\033[?25h'
 cat <<EOF
@@ -13,8 +32,7 @@ cat <<EOF
   Ketikan tidak terlihat. / Nothing is shown while you type.
 
 EOF
-until passwd pi && grep -q '^pi:\$' /etc/shadow; do
+until passwd pi && password_set; do
 	printf '\n  Coba lagi. / Try again.\n\n'
 done
-rm -f /etc/ruztpi-first-boot
-sync
+finish
