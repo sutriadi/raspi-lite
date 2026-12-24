@@ -1,0 +1,4 @@
+key "Alt+Ctrl+t"            rterm
+key "XF86AudioLowerVolume"  amixer sset Master 5%-
+key "XF86AudioRaiseVolume"  amixer sset Master 5%+
+key "XF86AudioMute"         amixer sset Master toggle

@@ -1,0 +1,4 @@
+# The log stays in 256 KB of memory instead of on the SD card, which wears out from constant small
+# writes. Read it with "logread"; it is gone after a reboot. To keep it on the card instead, with at
+# most two files of 200 KB: SYSLOGD_OPTS="-t -s 200 -b 1"
+SYSLOGD_OPTS="-t -C256"

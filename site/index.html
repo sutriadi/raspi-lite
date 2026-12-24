@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ruztpi OS, desktop ringan untuk Raspberry Pi 1</title>
+<meta name="description" content="Sistem operasi desktop untuk Raspberry Pi 1: Alpine Linux dengan Ruztpi Desktop dan 17 aplikasi ringan.">
+<link rel="icon" href="ikon/ruztpi-desktop.png">
+<link rel="stylesheet" href="gaya.css">
+</head>
+<body>
+<header class="atas">
+  <div class="lebar">
+    <a class="nama" href="#awal"><img src="ikon/ruztpi-desktop.png" width="32" height="32" alt="">Ruztpi OS</a>
+    <nav aria-label="Halaman">
+      <a href="#aplikasi">Aplikasi</a>
+      <a href="#model">Model Pi</a>
+      <a href="#pasang">Cara pasang</a>
+      <a href="#bantuan">Bantuan</a>
+    </nav>
+  </div>
+</header>
+
+<main id="awal">
+<section class="utama">
+  <div class="lebar">
+    <div class="ajakan">
+      <h1>Pakai lagi Raspberry Pi 1 Anda sebagai komputer desktop</h1>
+      <p>Ruztpi OS adalah Alpine Linux dengan desktop dan 17 aplikasi yang dibuat untuk prosesor 700 MHz dan RAM 512 MB.</p>
+      <p><a class="tombol" href="https://github.com/sutriadi/ruztpi-os/releases/download/@VERSION@/ruztpi-os-pi1-@VERSION@.img.gz">Unduh @VERSION@</a></p>
+      <p class="kecil">@SIZE@ MB, untuk kartu SD 2 GB atau lebih. <a href="https://github.com/sutriadi/ruztpi-os/releases">Semua versi</a></p>
+    </div>
+    <img class="layar" src="gambar/desktop.png" width="800" height="600" alt="Ruztpi Desktop dengan Picture Viewer, Text Editor, Solitaire, dan Marberry terbuka bersamaan">
+  </div>
+</section>
+
+<section id="aplikasi">
+  <div class="lebar">
+    <h2>Aplikasi yang sudah terpasang</h2>
+    <ul class="aplikasi">
+      <li><img src="ikon/ruztpi-fileman.png" width="48" height="48" alt=""><div><b>File Manager</b><span>Jelajahi berkas dan arsip zip</span></div></li>
+      <li><img src="ikon/ruztpi-browser.png" width="48" height="48" alt=""><div><b>Browser</b><span>Halaman web tanpa JavaScript</span></div></li>
+      <li><img src="ikon/ruztpi-editor.png" width="48" height="48" alt=""><div><b>Text Editor</b><span>Tulis catatan dan kode dalam tab</span></div></li>
+      <li><img src="ikon/ruztpi-terminal.png" width="48" height="48" alt=""><div><b>Terminal</b><span>Baris perintah dengan tab</span></div></li>
+      <li><img src="ikon/ruztpi-cpanel.png" width="48" height="48" alt=""><div><b>Control Panel</b><span>Atur layar, jaringan, dan suara</span></div></li>
+      <li><img src="ikon/ruztpi-apkman.png" width="48" height="48" alt=""><div><b>APK Manager</b><span>Pasang dan hapus aplikasi</span></div></li>
+      <li><img src="ikon/ruztpi-taskman.png" width="48" height="48" alt=""><div><b>Task Manager</b><span>Pantau CPU dan RAM</span></div></li>
+      <li><img src="ikon/ruztpi-disk.png" width="48" height="48" alt=""><div><b>Disk</b><span>Pasang dan lepas flashdisk</span></div></li>
+      <li><img src="ikon/ruztpi-picview.png" width="48" height="48" alt=""><div><b>Picture Viewer</b><span>Lihat foto dan gambar</span></div></li>
+      <li><img src="ikon/ruztpi-paint.png" width="48" height="48" alt=""><div><b>Paint</b><span>Gambar piksel dan tangkapan layar</span></div></li>
+      <li><img src="ikon/ruztpi-pdf.png" width="48" height="48" alt=""><div><b>PDF</b><span>Baca dokumen PDF</span></div></li>
+      <li><img src="ikon/ruztpi-player.png" width="48" height="48" alt=""><div><b>Player</b><span>Putar musik MP3 dan Ogg</span></div></li>
+      <li><img src="ikon/ruztpi-calc.png" width="48" height="48" alt=""><div><b>Calculator</b><span>Hitung cepat</span></div></li>
+      <li><img src="ikon/ruztpi-clock.png" width="48" height="48" alt=""><div><b>Clock</b><span>Jam, kalender, dan alarm</span></div></li>
+      <li><img src="ikon/ruztpi-solitaire.png" width="48" height="48" alt=""><div><b>Solitaire</b><span>Klondike dan FreeCell</span></div></li>
+      <li><img src="ikon/ruztpi-blocks.png" width="48" height="48" alt=""><div><b>Blocks</b><span>Susun balok yang jatuh</span></div></li>
+      <li><img src="ikon/ruztpi-marberry.png" width="48" height="48" alt=""><div><b>Marberry</b><span>Petualangan platformer</span></div></li>
+    </ul>
+    <p>Aplikasi Alpine Linux lain bisa dipasang lewat APK Manager. Pembaruan aplikasi Ruztpi datang lewat <code>apk upgrade</code>, tanpa menulis ulang kartu SD.</p>
+  </div>
+</section>
+
+<section id="model" class="selang">
+  <div class="lebar">
+    <h2>Model Pi yang didukung</h2>
+    <table>
+      <thead><tr><th scope="col">Model</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+        <tr><td>Raspberry Pi 1 B dan B+ (512 MB)</td><td>Didukung</td></tr>
+        <tr><td>Raspberry Pi 1 A dan A+, Zero, Zero W</td><td>Prosesornya sama, tetapi belum diuji. WiFi bawaan Zero W belum didukung.</td></tr>
+        <tr><td>Raspberry Pi 2 dan yang lebih baru</td><td>Tidak didukung</td></tr>
+      </tbody>
+    </table>
+    <p>Internet tersambung lewat kabel Ethernet atau USB tethering dari ponsel Android.</p>
+  </div>
+</section>
+
+<section id="pasang">
+  <div class="lebar">
+    <h2>Cara memasang</h2>
+    <p>Menulis image akan menghapus seluruh isi kartu SD.</p>
+    <h3>Windows, macOS, atau Linux dengan aplikasi</h3>
+    <ol>
+      <li>Unduh image di atas. Berkasnya tidak perlu diekstrak.</li>
+      <li>Buka <a href="https://www.raspberrypi.com/software/">Raspberry Pi Imager</a> atau <a href="https://etcher.balena.io/">balenaEtcher</a>, lalu pilih berkas itu. Di Imager, pilihannya bernama <i>Use custom</i>.</li>
+      <li>Pilih kartu SD dan mulai menulis. Bila Imager menawarkan pengaturan tambahan, pilih <i>No</i>.</li>
+    </ol>
+    <h3>Linux dengan terminal</h3>
+    <p>Ganti <code>/dev/sdX</code> dengan kartu SD Anda; <code>lsblk</code> menampilkan namanya.</p>
+<pre tabindex="0"><code>echo "@SHA256@  ruztpi-os-pi1-@VERSION@.img.gz" | sha256sum -c
+gunzip -c ruztpi-os-pi1-@VERSION@.img.gz | sudo dd of=/dev/sdX bs=4M status=progress conv=fsync</code></pre>
+    <h3>Saat pertama menyala</h3>
+    <div class="pertama">
+      <p>Pasang kartu SD, keyboard, mouse, dan monitor, lalu nyalakan Pi. Anda akan diminta membuat kata sandi untuk pengguna <code>pi</code>. Setelah itu desktop terbuka, dan ruang kartu SD dipakai sepenuhnya secara otomatis.</p>
+      <img src="gambar/splash.png" width="800" height="480" alt="Layar pembuka Ruztpi OS saat komputer sedang memulai">
+    </div>
+    <p>SSH mati secara bawaan. Untuk menyalakannya, jalankan di Terminal:</p>
+<pre tabindex="0"><code>sudo rc-update add dropbear &amp;&amp; sudo rc-service dropbear start</code></pre>
+  </div>
+</section>
+
+<section id="bantuan" class="selang">
+  <div class="lebar">
+    <h2>Menemukan masalah?</h2>
+    <p><a href="https://github.com/sutriadi/ruztpi-os/issues/new">Buat laporan di GitHub</a> dan sertakan:</p>
+    <ul>
+      <li>model Pi Anda dan versi Ruztpi OS, yang tertulis di <code>/etc/ruztpi-os-release</code>;</li>
+      <li>apa yang Anda lakukan sampai masalahnya muncul, dan bila bisa, foto layarnya;</li>
+      <li>hasil perintah <code>logread | tail -50</code>, sebelum Pi dimulai ulang.</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="lebar">
+    <p>Ruztpi OS bukan proyek resmi Raspberry Pi dan tidak berafiliasi dengannya. Raspberry Pi adalah merek dagang Raspberry Pi Ltd.</p>
+    <p><a href="https://github.com/sutriadi/ruztpi-os">Kode sumber image</a> <a href="https://apkrepo.sutriadi.com">Repositori paket</a></p>
+  </div>
+</footer>
+</body>
+</html>

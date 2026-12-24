@@ -2,3 +2,4 @@ work/
 *.img
 *.img.gz
 dist/
+splash/target/

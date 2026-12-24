@@ -1,9 +1,11 @@
+# Picture first; boot messages go to tty3 (see cmdline.txt).
+::sysinit:/usr/local/sbin/ruztpi-splash /usr/share/@OS_ID@/splash.ppm
 ::sysinit:/sbin/openrc sysinit
 ::sysinit:/sbin/openrc boot
 ::wait:/sbin/openrc default
 # tty1 logs in user "pi" automatically and starts the desktop
 tty1::respawn:/sbin/getty -n -l /usr/local/bin/autologin 38400 tty1
 tty2::respawn:/sbin/getty 38400 tty2
-tty3::respawn:/sbin/getty 38400 tty3
+tty4::respawn:/sbin/getty 38400 tty3
 ::ctrlaltdel:/sbin/reboot
 ::shutdown:/sbin/openrc shutdown

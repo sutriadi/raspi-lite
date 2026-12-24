@@ -68,27 +68,29 @@ jobs:
       - name: Write the release notes
         run: |
           cat > notes.md <<EOT
-          Image SD untuk Raspberry Pi 1 (BCM2835, ARMv6): Alpine Linux armhf, kernel Raspberry Pi, desktop IceWM, uutils (coreutils berbasis Rust).
+          Image kartu SD untuk Raspberry Pi 1 (BCM2835, ARMv6): Alpine Linux armhf dengan Ruztpi Desktop dan aplikasinya.
 
           ## Cara memakai
-          Kartu SD minimal 2 GB (sebaiknya kelas 10). Ganti \`/dev/sdX\` dengan perangkat kartu SD Anda; perintah ini menimpa seluruh isinya.
+          Kartu SD minimal 2 GB (disarankan 4 GB atau lebih, kelas 10). Ganti \`/dev/sdX\` dengan perangkat kartu SD Anda; perintah ini menimpa seluruh isinya.
 
           \`\`\`sh
           sha256sum -c SHA256SUMS
-          gunzip -c raspi-lite-pi1-$VERSION.img.gz | sudo dd of=/dev/sdX bs=4M status=progress conv=fsync
+          gunzip -c ruztpi-os-pi1-$VERSION.img.gz | sudo dd of=/dev/sdX bs=4M status=progress conv=fsync
           \`\`\`
 
-          Login otomatis sebagai \`pi\` (password awal \`raspberry\`, segera ganti dengan \`passwd\`). Akun root terkunci; untuk administrator pakai \`sudo -i\`. Partisi membesar sendiri pada boot pertama.
+          Saat pertama menyala Anda diminta membuat kata sandi untuk pengguna \`pi\`; tidak ada kata sandi bawaan. SSH mati; nyalakan dengan \`sudo rc-update add dropbear && sudo rc-service dropbear start\`. Partisi membesar sendiri pada boot pertama. Perbarui dengan \`sudo apk update && sudo apk upgrade\`.
 
-          Build ini dibuat dari commit ${GITHUB_SHA} dan sudah diperiksa otomatis: kepemilikan berkas, aturan sudo, dan boot sampai desktop di emulator QEMU. Belum ada jaminan di perangkat asli. Versi paket tepatnya ada di \`packages-$VERSION.txt\`.
+          Build dari commit ${GITHUB_SHA}, sudah diperiksa otomatis dan di-boot sampai desktop di emulator QEMU. Belum ada jaminan di perangkat asli. Versi paket ada di \`packages-$VERSION.txt\`.
+
+          Ruztpi OS bukan proyek resmi Raspberry Pi. Raspberry Pi adalah merek dagang Raspberry Pi Ltd.
           EOT
 
       - name: Create the tag and the release
         run: |
-          args=(--repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "raspi-lite $VERSION" --notes-file notes.md)
+          args=(--repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Ruztpi OS $VERSION" --notes-file notes.md)
           [ "$PRERELEASE" = true ] && args+=(--prerelease)
           gh release create "$VERSION" "${args[@]}" \
-            dist/raspi-lite-pi1-$VERSION.img.gz dist/SHA256SUMS dist/packages-$VERSION.txt
+            dist/ruztpi-os-pi1-$VERSION.img.gz dist/SHA256SUMS dist/packages-$VERSION.txt
 
   # The image is on the release now; leave nothing behind in GitHub's artifact storage. Runs even
   # when the build or the release failed.

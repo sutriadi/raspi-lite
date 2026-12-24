@@ -1,0 +1,4 @@
+# SSH server (dropbear), off by default: sudo rc-update add dropbear && sudo rc-service dropbear start
+# Host keys are generated at its first start. Root login is off (root is locked
+# anyway): log in as "pi" and use sudo.
+DROPBEAR_OPTS="-w"

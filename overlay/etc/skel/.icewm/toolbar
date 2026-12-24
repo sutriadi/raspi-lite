@@ -1,3 +1,0 @@
-prog "Terminal" utilities-terminal xterm
-prog "Berkas" system-file-manager pcmanfm
-prog "Browser" web-browser netsurf
