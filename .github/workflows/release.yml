@@ -71,7 +71,7 @@ jobs:
           Image kartu SD untuk Raspberry Pi 1 (BCM2835, ARMv6): Alpine Linux armhf dengan Ruztpi Desktop dan aplikasinya.
 
           ## Cara memakai
-          Kartu SD minimal 4 GB (sebaiknya kelas 10). Ganti \`/dev/sdX\` dengan perangkat kartu SD Anda; perintah ini menimpa seluruh isinya.
+          Kartu SD minimal 2 GB (disarankan 4 GB atau lebih, kelas 10). Ganti \`/dev/sdX\` dengan perangkat kartu SD Anda; perintah ini menimpa seluruh isinya.
 
           \`\`\`sh
           sha256sum -c SHA256SUMS

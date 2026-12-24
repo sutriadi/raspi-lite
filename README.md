@@ -1,94 +1,99 @@
-# raspi-lite
+# Ruztpi OS
 
-Image SD ringan untuk **Raspberry Pi 1** (BCM2835, ARMv6, 512 MB atau 256 MB): Alpine Linux armhf,
-kernel Raspberry Pi, desktop **IceWM**, Ethernet DHCP, dan alat sistem berbasis Rust
-(uutils coreutils, sudo-rs, ripgrep, fd, bat, eza, helix).
+Sistem operasi desktop ringan untuk **Raspberry Pi 1**: Alpine Linux armhf dengan Ruztpi Desktop dan
+aplikasinya, yang ditulis dengan Rust dan dibuat untuk komputer 700 MHz dengan RAM 512 MB.
 
-Aplikasi bawaan: PCManFM (berkas), MuPDF (PDF), Mousepad (editor teks), FreeRDP (remote desktop), xterm, htop,
-nano dan Midnight Commander (`mc`) di terminal.
-Browser, penampil gambar, dan alat kantor sengaja tidak disertakan agar image tetap kecil; pasang sendiri
-sesuai kebutuhan, misalnya `sudo apk add netsurf` (butuh internet, lihat USB tethering di bawah).
+> Status: beta. Diuji di emulator QEMU sampai desktop muncul; Ruztpi Desktop sebagai pengatur jendela dan
+> layar boot pertama belum diuji di Pi sungguhan.
 
-> Status: prototipe. Diuji di emulator QEMU (boot sampai desktop, SSH, DHCP tethering). Pengguna sudah mencoba
-> v0.2.0 di Pi sungguhan (keyboard/mouse wireless dan deteksi ponsel Android sebagai `usb0` berfungsi); rilis
-> berikutnya masih perlu diuji di Pi.
+Ruztpi OS bukan proyek resmi Raspberry Pi dan tidak berafiliasi dengannya. Raspberry Pi adalah merek dagang
+Raspberry Pi Ltd.
 
-## Pilih rilis
+## Model yang didukung
 
-| Rilis | Catatan |
+| Model | Status |
 |---|---|
-| `v0.2.2-rc2` (pra-rilis) | Seperti rc1, ditambah Shutdown dan Reboot dari menu IceWM yang berfungsi, dan repo paket `apkrepo.sutriadi.com`. **Rilis yang disarankan untuk dicoba.** |
-| `v0.2.2-rc1` (pra-rilis) | SSH, DHCP otomatis untuk USB tethering Android, tanpa browser/penampil gambar/alat Craft. Shutdown dan Reboot dari menu IceWM tidak berfungsi. |
-| `v0.2.1` | Menambah tethering otomatis dan paket iPhone (`usbmuxd`). **Ada laporan keyboard/mouse wireless USB tidak berfungsi dan Pi restart saat dongle kedua dicolok** (Pi 1 dengan dongle Android + keyboard); penyebabnya diduga paket iPhone. Hindari. |
-| `v0.2.0` | Aplikasi office dan Python dihapus, alat Craft ditambahkan. Keyboard/mouse berfungsi; tethering belum otomatis (butuh `sudo ip link set usb0 up; sudo udhcpc -i usb0`). |
-| `v0.1.x` | Rilis awal dengan AbiWord dan Gnumeric. |
+| Raspberry Pi 1 B dan B+ (512 MB) | Sasaran utama |
+| Raspberry Pi 1 A dan A+, Zero, Zero W | Prosesornya sama (BCM2835), belum diuji. WiFi bawaan Zero W belum didukung. |
+| Raspberry Pi 2 dan yang lebih baru | Tidak didukung |
+
+## Isi
+
+- **Desktop:** Ruztpi Desktop (`rdesk`), taskbar sekaligus pengatur jendela. IceWM hanya cadangan bila rdesk gagal.
+- **Aplikasi Ruztpi:** File Manager, Browser, Text Editor, Terminal, Control Panel, APK Manager, Task Manager, Disk,
+  Picture Viewer, Paint, PDF, Player, Calculator, Clock, Solitaire, Blocks, dan Marberry.
+- **Terminal:** nano, Midnight Commander (`mc`), helix, htop, bottom, ripgrep, fd, bat, eza, uutils coreutils, sudo-rs.
+- **Lainnya:** FreeRDP (remote desktop).
 
 ## Memakai image
 
-Unduh dari halaman [Releases](../../releases): `raspi-lite-pi1-vX.Y.Z.img.gz` dan `SHA256SUMS`.
-Kartu SD minimal 2 GB (sebaiknya kelas 10). Ganti `/dev/sdX` dengan perangkat kartu SD Anda;
+Unduh dari halaman [Releases](../../releases): `ruztpi-os-pi1-vX.Y.Z.img.gz` dan `SHA256SUMS`.
+Kartu SD minimal 2 GB, disarankan 4 GB atau lebih dan kelas 10. Ganti `/dev/sdX` dengan perangkat kartu SD Anda;
 perintah ini menimpa seluruh isinya.
 
 ```sh
 sha256sum -c SHA256SUMS
-gunzip -c raspi-lite-pi1-vX.Y.Z.img.gz | sudo dd of=/dev/sdX bs=4M status=progress conv=fsync
+gunzip -c ruztpi-os-pi1-vX.Y.Z.img.gz | sudo dd of=/dev/sdX bs=4M status=progress conv=fsync
 ```
 
-- Login otomatis sebagai `pi`, password awal `raspberry`. Segera ganti dengan `passwd`.
-- Akun `root` **terkunci**. Untuk administrator: `sudo -i` atau `sudo <perintah>` (sudo-rs, grup `wheel`).
-- Partisi root membesar sendiri sampai penuh kartu pada boot pertama.
-- `/boot/usercfg.txt` berisi pengaturan GPU/overclock (`gpu_mem=48` sudah diset).
-- **SSH** (dropbear) aktif sejak boot: `ssh pi@<alamat-ip>` (login root dimatikan; pakai `sudo`). Kunci host dibuat
-  di Pi pada boot pertama, jadi boot pertama bisa memakan beberapa menit sebelum SSH siap, dan tiap kartu SD
-  punya kunci sendiri. Password awal `raspberry` berlaku juga untuk SSH: **segera ganti dengan `passwd`**
-  bila Pi tersambung ke jaringan yang tidak sepenuhnya Anda percaya.
-- **Mematikan atau memulai ulang:** menu IceWM, *Logout...*, lalu *Shutdown* atau *Reboot*, dan klik *OK*. Perintah
-  itu (`sudo poweroff`, `sudo reboot`) dan eject flashdisk tidak meminta password.
+- **Boot pertama** meminta Anda membuat kata sandi untuk pengguna `pi`. Tidak ada kata sandi bawaan. Sesudahnya
+  `pi` masuk otomatis ke desktop, dan partisi membesar sendiri sampai penuh kartu.
+- Akun `root` **terkunci**. Untuk administrator: `sudo -i` atau `sudo <perintah>`.
+- **SSH mati** secara bawaan. Menyalakan: `sudo rc-update add dropbear && sudo rc-service dropbear start`, lalu
+  `ssh pi@<alamat-ip>`.
+- **Memperbarui:** `sudo apk update && sudo apk upgrade`. Aplikasi Ruztpi datang dari
+  [apkrepo.sutriadi.com](https://apkrepo.sutriadi.com), yang sudah terdaftar beserta kuncinya.
+- **Mematikan:** menu Start, *Keluar*. Mematikan dan memulai ulang tidak meminta kata sandi.
 - **Flashdisk dan hard disk USB** (FAT32/vfat, exFAT, NTFS, ext2/3/4) terpasang otomatis di `/media/<label>` saat
-  dicolok atau saat boot, tanpa membuka jendela apa pun. Buka lewat bookmark *Flashdisk* di PCManFM, atau `mc /media`.
-- **Eject flashdisk:** sebelum mencabut, pilih *Lepas flashdisk (eject)* di menu IceWM (atau ketik `lepas-flashdisk`)
-  dan tunggu tulisan *AMAN DICABUT*. Semua disk USB dilepas sekaligus; colok ulang untuk memasangnya lagi.
-  Bila tertulis *MASIH DIPAKAI*, tutup program yang disebut lalu ulangi.
+  dicolok atau saat boot, tanpa membuka jendela apa pun. Buka lewat Ruztpi File Manager di folder `/media`.
+- **Sebelum mencabut flashdisk**, lepaskan lewat Ruztpi Disk, atau ketik `lepas-flashdisk` di terminal untuk melepas
+  semuanya sekaligus dan tunggu tulisan *AMAN DICABUT*.
 - Flashdisk ext2/3/4 memakai izin berkas di dalamnya, jadi untuk menulis mungkin perlu `sudo`.
 - Partisi NTFS yang tidak ditutup bersih oleh Windows (misalnya karena *Fast Startup*) terpasang hanya-baca. Matikan
   Windows sepenuhnya, atau eject lalu jalankan `sudo ntfsfix -d /dev/sda1` bila datanya sudah dicadangkan.
-- **Menjalankan program lewat nama:** menu IceWM, *Run...* (atau Alt+F2), ketik nama programnya lalu Enter; Esc untuk batal.
-- Salin dari xterm: blok teks dengan mouse (otomatis tersalin), lalu tempel di Mousepad dengan Ctrl+V; di xterm
-  tempel dengan klik tombol tengah atau Shift+Insert.
-- Pasang aplikasi: `sudo apk add <nama>`. Repo paket sendiri [apkrepo.sutriadi.com](https://apkrepo.sutriadi.com)
-  (`rfm`, `rpad`, `rsol`; Alpine 3.25 armhf) sudah terdaftar di `/etc/apk/repositories` beserta kuncinya;
-  jalankan `sudo apk update` lalu `sudo apk add rfm`.
 - **Internet dari ponsel (USB tethering):** sambungkan ponsel dengan kabel USB data, lalu nyalakan
   *USB tethering* di ponsel (Android: Pengaturan, Hotspot & tethering). Interface baru (`usb0`, `eth1`, dst.) otomatis mendapat IP lewat
   DHCP, juga bila ponsel sudah tersambung saat boot. Cek dengan `ip addr`. Jika Ethernet juga
   tersambung, rute lewat `eth0` didahulukan. Hotspot WiFi butuh dongle WiFi USB karena Pi 1 tidak
-  punya WiFi bawaan. iPhone belum didukung (pairing butuh `usbmuxd`, yang dihapus di v0.2.2).
+  punya WiFi bawaan. iPhone belum didukung (pairing butuh `usbmuxd`).
   Jika `ip addr` tidak menampilkan IP, jalankan `dmesg | tail -30` dan `ip link`: ponsel harus muncul sebagai
   `usb0` dengan driver `rndis_host`; coba `sudo udhcpc -i usb0` untuk meminta IP manual. Pi 1 hanya menyediakan arus
   USB yang kecil; bila keyboard/mouse atau Pi restart saat banyak perangkat tersambung, pakai hub USB berdaya sendiri.
+- **Log sistem** disimpan di memori supaya kartu SD awet; baca dengan `logread`. Isinya hilang setelah boot ulang.
+  Pengaturannya di `/etc/conf.d/syslog`.
+- `/boot/usercfg.txt` berisi pengaturan GPU dan overclock.
+- Pesan boot ada di layar ketiga: Ctrl+Alt+F3.
+
+## Melaporkan bug
+
+Buka [Issues](../../issues/new) dan sertakan model Pi, isi `/etc/ruztpi-os-release`, langkah sampai masalahnya
+terjadi, dan bila ada, keluaran `logread | tail -50` serta `/tmp/xorg-pi.log`.
 
 ## Membuat rilis
 
 Semua build dan rilis lewat GitHub Actions, tidak perlu mesin lokal.
 
 - **Build** ([build-image.yml](.github/workflows/build-image.yml)): jalan otomatis pada perubahan
-  `build.sh`, `boot/`, `overlay/` atau `ci/`, dan bisa dijalankan manual. Membangun image di runner,
-  memeriksa isinya (`ci/verify-rootfs.sh`), mem-boot-nya sekali di QEMU (`ci/smoke-boot.sh`), lalu
-  mengunggah image sebagai artefak.
+  `build.sh`, `os.conf`, `splash/`, `boot/`, `overlay/` atau `ci/`, dan bisa dijalankan manual. Membangun image di runner,
+  memeriksa isinya (`ci/verify-rootfs.sh`), mem-boot-nya di QEMU sampai splash, layar kata sandi, dan desktop muncul (`ci/smoke-boot.sh`).
 - **Rilis** ([release.yml](.github/workflows/release.yml)): tab Actions, pilih *Release*, *Run workflow*,
-  isi versi seperti `v0.1.0`. Workflow membangun dan memeriksa image, membuat tag, lalu
-  membuat GitHub Release berisi `raspi-lite-pi1-vX.Y.Z.img.gz`, `SHA256SUMS` dan `packages-vX.Y.Z.txt` (versi
+  isi versi seperti `v0.3.0`. Workflow membangun dan memeriksa image, membuat tag, lalu
+  membuat GitHub Release berisi `ruztpi-os-pi1-vX.Y.Z.img.gz`, `SHA256SUMS` dan `packages-vX.Y.Z.txt` (versi
   tepat semua paket). Mendorong tag berawalan `v` juga memicunya.
 
 ## Membangun sendiri
 
-Butuh root, `qemu-user-static` dengan binfmt ARM, `dosfstools`, `mtools`, `e2fsprogs`, `fdisk`:
+Butuh root, Rust, `qemu-user-static` dengan binfmt ARM, `dosfstools`, `mtools`, `e2fsprogs`, `fdisk`:
 
 ```sh
-sudo ./build.sh raspi-lite.img
+rustup target add arm-unknown-linux-musleabihf
+CARGO_TARGET_ARM_UNKNOWN_LINUX_MUSLEABIHF_LINKER=rust-lld RUSTFLAGS="-C target-cpu=arm1176jzf-s" \
+  cargo build --locked --release --target arm-unknown-linux-musleabihf --manifest-path splash/Cargo.toml
+sudo ./build.sh ruztpi-os.img
 ```
 
-Isi image diatur oleh `build.sh` (daftar paket), `boot/` (konfigurasi firmware Pi dan cmdline) dan
+Nama OS hanya ditulis di `os.conf`; setelah mengubahnya, jalankan `python3 splash/buat-splash.py` untuk
+menggambar ulang splash. Isi image diatur oleh `build.sh` (daftar paket), `boot/` (konfigurasi firmware Pi dan cmdline) dan
 `overlay/` (berkas yang disalin ke root filesystem). Versi Alpine: `ALPINE_VER` (bawaan 3.25).
 Image tidak persis bisa diproduksi ulang bit demi bit karena indeks paket Alpine terus bergerak;
 `packages-vX.Y.Z.txt` di tiap rilis mencatat versi yang dipakai.

@@ -31,6 +31,14 @@ grep -qE '^root:[!*]' "$R/etc/shadow" || bad "root account is not locked"
 grep -qE '^pi:!' "$R/etc/shadow" || bad "pi must not ship with a password"
 [ -e "$R/etc/ruztpi-first-boot" ] || bad "the first-boot password step is not armed"
 
+# The first-boot step on a copy of the account files: it must set a password and disarm itself.
+B=$(mktemp -d)
+cp -a "$R/etc/shadow" "$R/etc/ruztpi-first-boot" "$B/"
+printf 'uji-Ruztpi-1\nuji-Ruztpi-1\n' | chroot "$R" /usr/local/sbin/ruztpi-first-boot >/dev/null 2>&1 || bad "ruztpi-first-boot failed"
+grep -qE '^pi:\$' "$R/etc/shadow" || bad "ruztpi-first-boot did not set a password"
+[ ! -e "$R/etc/ruztpi-first-boot" ] || bad "ruztpi-first-boot did not disarm itself"
+cp -a "$B/shadow" "$B/ruztpi-first-boot" "$R/etc/"; rm -r "$B"; rm -f "$R/etc/shadow-"
+
 # The desktop, the Ruztpi applications, and the splash.
 for f in usr/bin/rdesk usr/bin/rfm usr/bin/rcalc usr/bin/rcontrol usr/bin/rterm usr/bin/rpad usr/bin/rpv \
          usr/bin/rpaint usr/bin/rbrowse usr/bin/rsol usr/bin/rblocks usr/bin/rmberry usr/bin/rpdf usr/bin/rclock \
@@ -72,6 +80,10 @@ done
 for f in usr/local/sbin/usbdisk-hotplug usr/local/sbin/usbdisk-eject usr/local/bin/lepas-flashdisk etc/local.d/30-usbdisk.start; do
   [ "$(stat -c '%a %u' "$R/$f" 2>/dev/null)" = "755 0" ] || bad "/$f must be 0755 root"
 done
+
+# Indonesian by default, and no system log on the SD card.
+[ "$(chroot "$R" /usr/bin/env -i /bin/sh -lc 'echo $LANG')" = id_ID.UTF-8 ] || bad "the default language is not id_ID.UTF-8"
+grep -q '^SYSLOGD_OPTS=.*-C' "$R/etc/conf.d/syslog" || bad "syslog writes to the SD card"
 
 # SSH: installed but off; host keys are never shipped in the image.
 [ -x "$R/usr/sbin/dropbear" ] || bad "dropbear is not installed"
