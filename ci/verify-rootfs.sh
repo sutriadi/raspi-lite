@@ -18,6 +18,14 @@ n=$(find "$R/etc" "$R/usr/local" -not -user 0 | wc -l)
 grep -qx '%wheel ALL=(ALL:ALL) ALL' "$R/etc/sudoers" || bad "no wheel rule in /etc/sudoers"
 grep -qE '^wheel:[^:]*:[0-9]+:.*\bpi\b' "$R/etc/group" || bad "user pi is not in group wheel"
 
+# Shutdown and reboot from the IceWM menu: the commands, and the passwordless rule they need. The
+# rule must be the last line (last match wins) and allow exactly these two commands.
+[ "$(tail -n 1 "$R/etc/sudoers")" = '%wheel ALL=(root) NOPASSWD: /sbin/poweroff "", /sbin/reboot ""' ] || bad "the poweroff/reboot rule is not the last line of /etc/sudoers"
+[ "$(grep -c NOPASSWD "$R/etc/sudoers")" = 1 ] || bad "unexpected NOPASSWD rules in /etc/sudoers"
+for f in etc/skel/.icewm/preferences home/pi/.icewm/preferences; do
+	grep -qx 'ShutdownCommand="sudo -n /sbin/poweroff"' "$R/$f" && grep -qx 'RebootCommand="sudo -n /sbin/reboot"' "$R/$f" || bad "/$f does not set the shutdown and reboot commands"
+done
+
 # root has no password; pi has one.
 grep -qE '^root:[!*]' "$R/etc/shadow" || bad "root account is not locked"
 grep -qE '^pi:\$' "$R/etc/shadow" || bad "pi has no password"

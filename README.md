@@ -16,7 +16,8 @@ sesuai kebutuhan, misalnya `sudo apk add netsurf` (butuh internet, lihat USB tet
 
 | Rilis | Catatan |
 |---|---|
-| `v0.2.2-rc1` (pra-rilis) | SSH, DHCP otomatis untuk USB tethering Android, tanpa browser/penampil gambar/alat Craft. **Rilis yang disarankan untuk dicoba.** |
+| `v0.2.2-rc2` (pra-rilis) | Seperti rc1, ditambah Shutdown dan Reboot dari menu IceWM yang berfungsi, dan repo paket `apkrepo.sutriadi.com`. **Rilis yang disarankan untuk dicoba.** |
+| `v0.2.2-rc1` (pra-rilis) | SSH, DHCP otomatis untuk USB tethering Android, tanpa browser/penampil gambar/alat Craft. Shutdown dan Reboot dari menu IceWM tidak berfungsi. |
 | `v0.2.1` | Menambah tethering otomatis dan paket iPhone (`usbmuxd`). **Ada laporan keyboard/mouse wireless USB tidak berfungsi dan Pi restart saat dongle kedua dicolok** (Pi 1 dengan dongle Android + keyboard); penyebabnya diduga paket iPhone. Hindari. |
 | `v0.2.0` | Aplikasi office dan Python dihapus, alat Craft ditambahkan. Keyboard/mouse berfungsi; tethering belum otomatis (butuh `sudo ip link set usb0 up; sudo udhcpc -i usb0`). |
 | `v0.1.x` | Rilis awal dengan AbiWord dan Gnumeric. |
@@ -40,6 +41,8 @@ gunzip -c raspi-lite-pi1-vX.Y.Z.img.gz | sudo dd of=/dev/sdX bs=4M status=progre
   di Pi pada boot pertama, jadi boot pertama bisa memakan beberapa menit sebelum SSH siap, dan tiap kartu SD
   punya kunci sendiri. Password awal `raspberry` berlaku juga untuk SSH: **segera ganti dengan `passwd`**
   bila Pi tersambung ke jaringan yang tidak sepenuhnya Anda percaya.
+- **Mematikan atau memulai ulang:** menu IceWM, *Logout...*, lalu *Shutdown* atau *Reboot*, dan klik *OK*. Dua perintah
+  itu saja (`sudo poweroff`, `sudo reboot`) yang tidak meminta password.
 - Salin dari xterm: blok teks dengan mouse (otomatis tersalin), lalu tempel di Mousepad dengan Ctrl+V; di xterm
   tempel dengan klik tombol tengah atau Shift+Insert.
 - Pasang aplikasi: `sudo apk add <nama>`. Repo paket sendiri [apkrepo.sutriadi.com](https://apkrepo.sutriadi.com)

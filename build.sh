@@ -66,6 +66,10 @@ printf '%s\n' "$MIRROR/v$ALPINE_VER/main" "$MIRROR/v$ALPINE_VER/community" > "$R
 # The author's own package repository (rfm, rpad, ...). It is public; trust comes from the signed
 # APKINDEX, so its public key (overlay/etc/apk/keys/sutriadi-apkrepo.rsa.pub) is installed with the overlay.
 echo "$APKREPO/v$ALPINE_VER/main" >> "$ROOT/etc/apk/repositories"
+# apk already checks that repository's signature while the packages below are installed, before the
+# overlay is copied, so the key has to be in place now.
+mkdir -p "$ROOT/etc/apk/keys"
+cp "$HERE/overlay/etc/apk/keys/"*.rsa.pub "$ROOT/etc/apk/keys/"
 # initramfs only needs to find an ext4 root on the SD card
 echo 'features="base ext4 mmc"' > "$ROOT/etc/mkinitfs/mkinitfs.conf"
 
@@ -100,6 +104,9 @@ for s in mount-ro killprocs savecache; do rc-update add $s shutdown; done
 
 # sudo-rs only reads /etc/sudoers; the rule lives there, root-owned and read-only
 printf 'root ALL=(ALL:ALL) ALL\n%%wheel ALL=(ALL:ALL) ALL\n' > /etc/sudoers
+# Lets the IceWM menu shut down and reboot without a password. Must come after the %wheel
+# rule (last match wins); the trailing "" allows no arguments at all.
+echo '%wheel ALL=(root) NOPASSWD: /sbin/poweroff "", /sbin/reboot ""' >> /etc/sudoers
 chmod 0440 /etc/sudoers
 adduser -D -s /bin/ash -G users pi
 for g in wheel audio video input netdev; do addgroup pi $g 2>/dev/null || true; done
