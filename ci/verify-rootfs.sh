@@ -88,6 +88,7 @@ grep -q '^SYSLOGD_OPTS=.*-C' "$R/etc/conf.d/syslog" || bad "syslog writes to the
 
 # SSH: installed but off; host keys are never shipped in the image.
 [ -x "$R/usr/sbin/dropbear" ] || bad "dropbear is not installed"
+[ -x "$R/usr/lib/ssh/sftp-server" ] && [ -x "$R/usr/bin/scp" ] || bad "scp to the Pi needs sftp-server and scp"
 [ ! -e "$R/etc/runlevels/default/dropbear" ] || bad "SSH must be off by default"
 ls "$R"/etc/dropbear/dropbear_*_host_key >/dev/null 2>&1 && bad "SSH host keys must not be baked into the image"
 
