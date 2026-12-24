@@ -41,7 +41,7 @@ gunzip -c ruztpi-os-pi1-vX.Y.Z.img.gz | sudo dd of=/dev/sdX bs=4M status=progres
   `pi` masuk otomatis ke desktop, dan partisi membesar sendiri sampai penuh kartu.
 - Akun `root` **terkunci**. Untuk administrator: `sudo -i` atau `sudo <perintah>`.
 - **SSH mati** secara bawaan. Menyalakan: `sudo rc-update add dropbear && sudo rc-service dropbear start`, lalu
-  `ssh pi@<alamat-ip>`.
+  `ssh pi@<alamat-ip>`. Menyalin berkas: `scp berkas.txt pi@<alamat-ip>:/home/pi/`.
 - **Memperbarui:** `sudo apk update && sudo apk upgrade`. Aplikasi Ruztpi datang dari
   [apkrepo.sutriadi.com](https://apkrepo.sutriadi.com), yang sudah terdaftar beserta kuncinya.
 - **Mematikan:** menu Start, *Keluar*. Mematikan dan memulai ulang tidak meminta kata sandi.

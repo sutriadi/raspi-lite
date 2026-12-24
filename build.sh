@@ -33,7 +33,7 @@ PKGS_BASE="alpine-base openrc busybox-openrc busybox-mdev-openrc eudev eudev-ope
   e2fsprogs e2fsprogs-extra dosfstools cloud-utils-growpart sfdisk
   chrony tzdata zram-init dbus dbus-x11 ca-certificates
   alsa-utils alsa-lib
-  dropbear dropbear-openrc
+  dropbear dropbear-openrc dropbear-scp openssh-sftp-server
   nano mc"
 # USB drives: vfat, exFAT and NTFS are read and written by the kernel's own drivers. These packages
 # recognise the filesystem type (util-linux mount, blkid, lsblk) and check or format it.
