@@ -36,7 +36,8 @@ sha256sum -c SHA256SUMS
 gunzip -c ruztpi-os-pi1-vX.Y.Z.img.gz | sudo dd of=/dev/sdX bs=4M status=progress conv=fsync
 ```
 
-- **Boot pertama** meminta Anda membuat kata sandi untuk pengguna `pi`. Tidak ada kata sandi bawaan. Sesudahnya
+- **Boot pertama** menampilkan layar sambutan untuk nama, kata sandi pengguna `pi`, zona waktu, dan tata letak
+  papan ketik. Tidak ada kata sandi bawaan. Sesudahnya
   `pi` masuk otomatis ke desktop, dan partisi membesar sendiri sampai penuh kartu.
 - Akun `root` **terkunci**. Untuk administrator: `sudo -i` atau `sudo <perintah>`.
 - **SSH mati** secara bawaan. Menyalakan: `sudo rc-update add dropbear && sudo rc-service dropbear start`, lalu

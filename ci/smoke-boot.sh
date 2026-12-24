@@ -1,6 +1,6 @@
 #!/bin/sh
 # Boot the image in QEMU (Raspberry Pi 1 model) twice, side by side, and save screenshots: first as shipped (splash
-# and password screen), then with the password step already done (desktop). QEMU's Pi 1 USB does not
+# and welcome window), then with the password step already done (desktop). QEMU's Pi 1 USB does not
 # deliver key presses, so verify-rootfs.sh tests the password step itself in a chroot. Needs qemu-system-arm, device-tree-compiler, mtools, python3.
 # Usage: sh ci/smoke-boot.sh image.img outdir
 #

@@ -72,8 +72,9 @@ def wait_for(what, seconds, test, step=5):
 started = lambda s: "is starting up Linux" in serial()
 if sys.argv[3] == "first-boot":
     save(wait_for("splash", 420, lambda s: share(s, BURGUNDY) > 0.8, 2), "splash")
-    # The password screen replaces the splash: black with a little text.
-    wait_for("password screen", 420, lambda s: share(s, (0, 0, 0)) > 0.8 and started(s))
+    # The welcome window covers half of the small emulated screen. The text prompt that replaces it
+    # when it cannot start would be black.
+    wait_for("welcome window", 420, lambda s: share(s, FACE) > 0.25 and started(s))
     time.sleep(10)
     save(screen(), "first-boot")
 else:
