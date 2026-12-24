@@ -30,7 +30,10 @@
       <p><a class="tombol" href="https://github.com/sutriadi/ruztpi-os/releases/download/@VERSION@/ruztpi-os-pi1-@VERSION@.img.gz">Unduh @VERSION@</a></p>
       <p class="kecil">@SIZE@ MB, untuk kartu SD 2 GB atau lebih. <a href="https://github.com/sutriadi/ruztpi-os/releases">Semua versi</a></p>
     </div>
-    <img class="layar" src="gambar/desktop.png" width="800" height="600" alt="Ruztpi Desktop dengan Picture Viewer, Text Editor, Solitaire, dan Marberry terbuka bersamaan">
+    <figure>
+      <a href="gambar/desktop.png"><img class="layar" src="gambar/desktop.png" width="1366" height="768" alt="Ruztpi Desktop dengan APK Manager, Terminal, File Manager, Disk, Task Manager, dan menu Start terbuka"></a>
+      <figcaption>Lima aplikasi terbuka di Raspberry Pi 1 Model B, dengan 102 MB memori terpakai.</figcaption>
+    </figure>
   </div>
 </section>
 
@@ -60,7 +63,31 @@
   </div>
 </section>
 
-<section id="model" class="selang">
+<section class="selang">
+  <div class="lebar">
+    <h2>Tampilannya di Raspberry Pi 1</h2>
+    <div class="galeri">
+      <figure>
+        <a href="gambar/perkantoran.png"><img src="gambar/perkantoran.png" width="1366" height="768" loading="lazy" alt="WordCraft dan PDF menampilkan laporan yang sama"></a>
+        <figcaption>Dokumen kantor dengan WordCraft dan PDF. WordCraft dipasang terpisah lewat APK Manager.</figcaption>
+      </figure>
+      <figure>
+        <a href="gambar/permainan.png"><img src="gambar/permainan.png" width="1366" height="768" loading="lazy" alt="Marberry, Solitaire, dan Blocks terbuka bersamaan"></a>
+        <figcaption>Marberry, Solitaire, dan Blocks.</figcaption>
+      </figure>
+      <figure>
+        <a href="gambar/multimedia.png"><img src="gambar/multimedia.png" width="1366" height="768" loading="lazy" alt="Player memutar MP3 di samping pengaturan suara Control Panel"></a>
+        <figcaption>Player memutar MP3, dengan pengaturan suara di Control Panel.</figcaption>
+      </figure>
+      <figure>
+        <a href="gambar/grafis.png"><img src="gambar/grafis.png" width="1366" height="768" loading="lazy" alt="Paint dan Picture Viewer"></a>
+        <figcaption>Paint dan Picture Viewer.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="model">
   <div class="lebar">
     <h2>Model Pi yang didukung</h2>
     <table>
@@ -75,7 +102,7 @@
   </div>
 </section>
 
-<section id="pasang">
+<section id="pasang" class="selang">
   <div class="lebar">
     <h2>Cara memasang</h2>
     <p>Menulis image akan menghapus seluruh isi kartu SD.</p>
@@ -94,12 +121,11 @@ gunzip -c ruztpi-os-pi1-@VERSION@.img.gz | sudo dd of=/dev/sdX bs=4M status=prog
       <p>Pasang kartu SD, keyboard, mouse, dan monitor, lalu nyalakan Pi. Layar sambutan meminta nama, kata sandi, zona waktu, dan tata letak keyboard. Setelah itu desktop terbuka, dan ruang kartu SD dipakai sepenuhnya secara otomatis.</p>
       <img src="gambar/splash.png" width="800" height="480" alt="Layar pembuka Ruztpi OS saat komputer sedang memulai">
     </div>
-    <p>SSH mati secara bawaan. Untuk menyalakannya, jalankan di Terminal:</p>
-<pre tabindex="0"><code>sudo rc-update add dropbear &amp;&amp; sudo rc-service dropbear start</code></pre>
+    <p>SSH mati secara bawaan. Untuk menyalakannya, buka Control Panel, pilih Sistem, lalu centang <i>Izinkan masuk lewat SSH</i>.</p>
   </div>
 </section>
 
-<section id="bantuan" class="selang">
+<section id="bantuan">
   <div class="lebar">
     <h2>Menemukan masalah?</h2>
     <p><a href="https://github.com/sutriadi/ruztpi-os/issues/new">Buat laporan di GitHub</a> dan sertakan:</p>
