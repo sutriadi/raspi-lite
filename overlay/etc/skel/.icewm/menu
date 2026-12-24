@@ -1,12 +1,3 @@
-prog "Terminal (xterm)" utilities-terminal xterm
-prog "Berkas (PCManFM)" system-file-manager pcmanfm
-prog "Berkas di terminal (mc)" system-file-manager xterm -e mc
+prog "Terminal" utilities-terminal rterm
+prog "Berkas" system-file-manager rfm
 prog "Lepas flashdisk (eject)" media-eject xterm -geometry 64x10 -T "Lepas flashdisk" -e lepas-flashdisk --tunggu
-separator
-prog "Remote desktop (FreeRDP)" preferences-desktop-remote-desktop sdl-freerdp
-separator
-prog "Editor teks (Mousepad)" accessories-text-editor mousepad
-prog "PDF (MuPDF)" application-pdf mupdf
-separator
-prog "Monitor sistem (bottom)" utilities-system-monitor xterm -e btm
-prog "Volume (alsamixer)" audio-volume-high xterm -e alsamixer

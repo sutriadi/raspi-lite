@@ -1,0 +1,20 @@
+#!/bin/sh
+# First boot: set the password of user "pi". There is no default password, so this cannot be
+# skipped; Ctrl+C is ignored and an unfinished run is repeated at the next boot.
+trap '' INT QUIT TSTP
+name=$(cat /etc/ruztpi-name 2>/dev/null)
+printf '\033[2J\033[H\033[?25h'
+cat <<EOF
+  Selamat datang di $name / Welcome to $name
+
+  Buat kata sandi untuk pengguna "pi" (dipakai untuk sudo).
+  Choose a password for user "pi" (used by sudo).
+
+  Ketikan tidak terlihat. / Nothing is shown while you type.
+
+EOF
+until passwd pi && grep -q '^pi:\$' /etc/shadow; do
+	printf '\n  Coba lagi. / Try again.\n\n'
+done
+rm -f /etc/ruztpi-first-boot
+sync

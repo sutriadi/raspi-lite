@@ -1,4 +1,4 @@
-# Raspberry Pi 1 (BCM2835) - pi1-desktop
+# Raspberry Pi 1 (BCM2835) - Ruztpi OS
 # Personal tweaks go in usercfg.txt
 kernel=vmlinuz-rpi
 initramfs initramfs-rpi followkernel

@@ -1,4 +1,4 @@
-# Builds the Raspberry Pi 1 SD card image (Alpine Linux armhf + IceWM) on a GitHub runner,
+# Builds the Raspberry Pi 1 SD card image (Alpine Linux armhf + Ruztpi Desktop) on a GitHub runner,
 # checks it and boots it once in QEMU. It uploads the image as an artifact only when release.yml
 # calls it, and release.yml deletes that artifact when the release is done: nothing stays in
 # GitHub's artifact storage.
@@ -7,9 +7,9 @@ name: Build image
 on:
   push:
     branches: [main]
-    paths: ['build.sh', 'boot/**', 'overlay/**', 'ci/**', '.github/workflows/build-image.yml']
+    paths: ['build.sh', 'os.conf', 'splash/**', 'boot/**', 'overlay/**', 'ci/**', '.github/workflows/build-image.yml']
   pull_request:
-    paths: ['build.sh', 'boot/**', 'overlay/**', 'ci/**', '.github/workflows/build-image.yml']
+    paths: ['build.sh', 'os.conf', 'splash/**', 'boot/**', 'overlay/**', 'ci/**', '.github/workflows/build-image.yml']
   workflow_dispatch:
   workflow_call:
     inputs:
@@ -19,7 +19,7 @@ on:
         default: ''
       artifact-name:
         type: string
-        default: raspi-lite-image
+        default: ruztpi-os-image
       upload:
         description: 'Upload the image as an artifact (release.yml sets it and deletes the artifact afterwards)'
         type: boolean
@@ -53,39 +53,48 @@ jobs:
           fi
           grep -q '^enabled' /proc/sys/fs/binfmt_misc/qemu-arm
 
+      - name: Build the boot splash
+        run: |
+          cargo test --locked --manifest-path splash/Cargo.toml
+          rustup target add arm-unknown-linux-musleabihf
+          CARGO_TARGET_ARM_UNKNOWN_LINUX_MUSLEABIHF_LINKER=rust-lld RUSTFLAGS="-C target-cpu=arm1176jzf-s" \
+            cargo build --locked --release --target arm-unknown-linux-musleabihf --manifest-path splash/Cargo.toml
+
       - name: Build the image
         env:
           VERSION: ${{ inputs.version || 'dev' }}
-        run: sudo env WORK="$RUNNER_TEMP/work" RASPI_LITE_VERSION="$VERSION" ./build.sh "$RUNNER_TEMP/raspi-lite.img"
+        run: sudo env WORK="$RUNNER_TEMP/work" OS_VERSION="$VERSION" ./build.sh "$RUNNER_TEMP/ruztpi-os.img"
 
       - name: Check the root filesystem
         run: sudo sh ci/verify-rootfs.sh "$RUNNER_TEMP/work/rootfs"
 
       - name: Boot the image once in QEMU
-        run: sh ci/smoke-boot.sh "$RUNNER_TEMP/raspi-lite.img" "$RUNNER_TEMP/smoke"
+        run: sh ci/smoke-boot.sh "$RUNNER_TEMP/ruztpi-os.img" "$RUNNER_TEMP/smoke"
 
       - name: Compress and checksum
         env:
           VERSION: ${{ inputs.version || 'dev' }}
         run: |
           mkdir -p dist
-          IMG="raspi-lite-pi1-$VERSION.img.gz"
-          gzip -9 -c "$RUNNER_TEMP/raspi-lite.img" > "dist/$IMG"
+          IMG="ruztpi-os-pi1-$VERSION.img.gz"
+          gzip -9 -c "$RUNNER_TEMP/ruztpi-os.img" > "dist/$IMG"
           # Exact package versions in this image (Alpine's package index moves; this is the record).
           sudo awk '/^P:/{p=substr($0,3)} /^V:/{print p " " substr($0,3)}' \
             "$RUNNER_TEMP/work/rootfs/lib/apk/db/installed" | sort > "dist/packages-$VERSION.txt"
           (cd dist && sha256sum "$IMG" > SHA256SUMS && ls -l)
 
-      - name: Keep the desktop screenshot
+      - name: Keep the screenshots
         if: always()
         run: |
           mkdir -p dist
-          cp "$RUNNER_TEMP/smoke/screen.png" dist/desktop-screenshot.png || true
+          for n in splash first-boot screen failed; do
+            cp "$RUNNER_TEMP/smoke/$n.png" "dist/shot-$n.png" 2>/dev/null || true
+          done
 
       - if: ${{ inputs.upload }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ${{ inputs.artifact-name || 'raspi-lite-image' }}
+          name: ${{ inputs.artifact-name || 'ruztpi-os-image' }}
           path: dist/
           if-no-files-found: error
           retention-days: 1

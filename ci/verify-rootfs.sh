@@ -22,31 +22,25 @@ grep -qE '^wheel:[^:]*:[0-9]+:.*\bpi\b' "$R/etc/group" || bad "user pi is not in
 # rule must be the last line (last match wins) and allow exactly these three commands.
 [ "$(tail -n 1 "$R/etc/sudoers")" = '%wheel ALL=(root) NOPASSWD: /sbin/poweroff "", /sbin/reboot "", /usr/local/sbin/usbdisk-eject ""' ] || bad "the poweroff/reboot/eject rule is not the last line of /etc/sudoers"
 [ "$(grep -c NOPASSWD "$R/etc/sudoers")" = 1 ] || bad "unexpected NOPASSWD rules in /etc/sudoers"
-for f in etc/skel/.icewm/preferences home/pi/.icewm/preferences; do
-	grep -qx 'ShutdownCommand="sudo -n /sbin/poweroff"' "$R/$f" && grep -qx 'RebootCommand="sudo -n /sbin/reboot"' "$R/$f" || bad "/$f does not set the shutdown and reboot commands"
+for k in reboot poweroff; do
+	grep -qx "$k *= sudo -n /sbin/$k" "$R/etc/xdg/rdesk/rdesk.conf" || bad "rdesk.conf does not set the $k command"
 done
 
-# "Run..." in the IceWM menu.
-[ -x "$R/usr/bin/dmenu_run" ] && grep -q '^RunCommand="dmenu_run' "$R/home/pi/.icewm/preferences" || bad "the Run... menu entry does not work without dmenu_run and RunCommand"
-
-# root has no password; pi has one.
+# No default password: both accounts are locked until the first boot sets one for pi.
 grep -qE '^root:[!*]' "$R/etc/shadow" || bad "root account is not locked"
-grep -qE '^pi:\$' "$R/etc/shadow" || bad "pi has no password"
+grep -qE '^pi:!' "$R/etc/shadow" || bad "pi must not ship with a password"
+[ -e "$R/etc/ruztpi-first-boot" ] || bad "the first-boot password step is not armed"
 
-# The pieces the desktop needs.
-for f in usr/bin/icewm usr/bin/pcmanfm usr/bin/Xorg usr/bin/startx \
-         etc/skel/.xinitrc etc/skel/.profile etc/inittab etc/fstab; do
+# The desktop, the Ruztpi applications, and the splash.
+for f in usr/bin/rdesk usr/bin/rfm usr/bin/rcalc usr/bin/rcontrol usr/bin/rterm usr/bin/rpad usr/bin/rpv \
+         usr/bin/rpaint usr/bin/rbrowse usr/bin/rsol usr/bin/rblocks usr/bin/rmberry usr/bin/rpdf usr/bin/rclock \
+         usr/bin/rapk usr/bin/rtask usr/bin/rdisk usr/bin/rplay usr/bin/icewm usr/bin/sudo usr/bin/Xorg usr/bin/startx \
+         usr/local/sbin/ruztpi-splash etc/skel/.xinitrc etc/skel/.profile etc/inittab etc/fstab; do
 	[ -e "$R/$f" ] || [ -L "$R/$f" ] || bad "missing /$f"
 done
+grep -q 'rdesk --wm' "$R/home/pi/.xinitrc" || bad "the session does not start rdesk"
+grep -q '@OS_ID@' "$R/etc/inittab" && bad "placeholder left in /etc/inittab"
 [ "$(readlink "$R/bin/ls")" = uutils ] || bad "/bin/ls is not the uutils (Rust) coreutils"
-
-# Removed on purpose: browsers, the image viewer and the Craft tools are installed by the user.
-for p in abiword gnumeric netsurf-gtk3 netsurf dillo gpicview; do
-  [ ! -e "$R/usr/bin/$p" ] || bad "$p is still in the image"
-done
-for t in gridcraft-cli deckcraft-cli lite-docx craft-help; do
-  [ ! -e "$R/usr/local/bin/$t" ] || bad "/usr/local/bin/$t is still in the image"
-done
 
 # USB tethering from an Android phone: the drivers and the udev rule that starts DHCP.
 K=$(ls -d "$R"/lib/modules/*/ 2>/dev/null | head -1)
@@ -78,17 +72,17 @@ done
 for f in usr/local/sbin/usbdisk-hotplug usr/local/sbin/usbdisk-eject usr/local/bin/lepas-flashdisk etc/local.d/30-usbdisk.start; do
   [ "$(stat -c '%a %u' "$R/$f" 2>/dev/null)" = "755 0" ] || bad "/$f must be 0755 root"
 done
-grep -q 'lepas-flashdisk' "$R/home/pi/.icewm/menu" || bad "the menu has no eject entry"
 
-# SSH: dropbear starts at boot; host keys are made on the Pi at first start, never shipped in the image.
-[ -x "$R/usr/sbin/dropbear" ] && [ -L "$R/etc/runlevels/default/dropbear" ] || bad "dropbear is not installed or not enabled at boot"
+# SSH: installed but off; host keys are never shipped in the image.
+[ -x "$R/usr/sbin/dropbear" ] || bad "dropbear is not installed"
+[ ! -e "$R/etc/runlevels/default/dropbear" ] || bad "SSH must be off by default"
 ls "$R"/etc/dropbear/dropbear_*_host_key >/dev/null 2>&1 && bad "SSH host keys must not be baked into the image"
 
-# The author's package repository and its signing key.
+# The package repository and its signing key.
 grep -qx 'https://apkrepo.sutriadi.com/v[0-9.]*/main' "$R/etc/apk/repositories" || bad "apkrepo.sutriadi.com is not in /etc/apk/repositories"
 [ -s "$R/etc/apk/keys/sutriadi-apkrepo.rsa.pub" ] || bad "the apkrepo public key is missing from /etc/apk/keys"
 
-[ -s "$R/etc/raspi-lite-release" ] && grep -q '^VERSION="' "$R/etc/raspi-lite-release" || bad "/etc/raspi-lite-release is missing or has no version"
+grep -q '^VERSION="' "$R/etc/ruztpi-os-release" || bad "/etc/ruztpi-os-release is missing or has no version"
 
 [ "$fail" = 0 ] && echo "rootfs checks passed"
 exit "$fail"

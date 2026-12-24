@@ -1,1 +1,1 @@
-root=LABEL=pi1root rootfstype=ext4 rootwait modules=sd-mod,mmc_block,ext4 quiet loglevel=3 console=tty1 fsck.repair=yes
+root=LABEL=pi1root rootfstype=ext4 rootwait modules=sd-mod,mmc_block,ext4 quiet loglevel=0 console=tty3 logo.nologo vt.global_cursor_default=0 fsck.repair=yes
