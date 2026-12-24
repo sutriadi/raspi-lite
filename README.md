@@ -81,6 +81,9 @@ Semua build dan rilis lewat GitHub Actions, tidak perlu mesin lokal.
   membuat GitHub Release berisi `ruztpi-os-pi1-vX.Y.Z.img.gz`, `SHA256SUMS` dan `packages-vX.Y.Z.txt` (versi
   tepat semua paket). Mendorong tag berawalan `v` juga memicunya.
 
+- **Situs** ([pages.yml](.github/workflows/pages.yml)): menerbitkan `site/` ke https://ruztpios.sutriadi.com. Hanya
+  jalan bila dimulai dari tab Actions; versi, ukuran, dan checksum di halaman diambil dari rilis yang dipilih.
+
 ## Membangun sendiri
 
 Butuh root, Rust, `qemu-user-static` dengan binfmt ARM, `dosfstools`, `mtools`, `e2fsprogs`, `fdisk`:
