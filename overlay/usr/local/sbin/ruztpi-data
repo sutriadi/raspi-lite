@@ -2,6 +2,7 @@
 # The Data partition: exFAT, so Windows shows it as a drive when the card is in a card reader.
 #   ruztpi-data setup   once, at the first boot: size the system partition and create Data, or list
 #                       the Data partition again that was on the card before the image was rewritten
+#   ruztpi-data samples once, after the first mount: put the sample files into the folders
 #   ruztpi-data mount   at every boot: check and mount Data, and link the folders in /home/pi to it
 #
 # Writing an image replaces the partition table but not what lies behind the image. Data therefore
@@ -22,7 +23,8 @@ HOME_DIR=/home/$OWNER
 MNT=$HOME_DIR/Data
 NOTE=$HOME_DIR/BACA-Partisi-Data.txt
 IDS=$(id -u $OWNER):$(id -g $OWNER)
-FOLDERS="Dokumen Gambar Musik Video Unduhan"
+FOLDERS="Dokumen Gambar Media Video Unduhan"
+SAMPLES=/usr/share/ruztpi-os/contoh
 
 log() { logger -s -t ruztpi-data "$*"; }
 
@@ -103,7 +105,7 @@ setup() {
 		write_table $((DATA_START - system)) || return 1
 		note "Partisi Data belum dibuat, karena di kartu ini ada data lama yang tidak dikenali." \
 			"" \
-			"Ruztpi OS tidak memformatnya supaya isinya tidak hilang. Folder Dokumen, Gambar, Musik," \
+			"Ruztpi OS tidak memformatnya supaya isinya tidak hilang. Folder Dokumen, Gambar, Media," \
 			"Video, dan Unduhan untuk sementara disimpan di partisi sistem." \
 			"" \
 			"Kalau data lama itu tidak diperlukan, format seluruh kartu di komputer lain lalu tulis ulang" \
@@ -127,6 +129,10 @@ mount_data() {
 }
 
 folders() {
+	# Media was called Musik up to v0.3.0-beta4.
+	if mountpoint -q "$MNT" && [ -d "$MNT/Musik" ] && [ ! -e "$MNT/Media" ] && [ ! -L "$HOME_DIR/Musik" ]; then
+		mv "$MNT/Musik" "$MNT/Media"
+	fi
 	for f in $FOLDERS; do
 		if mountpoint -q "$MNT"; then
 			mkdir -p "$MNT/$f"
@@ -140,19 +146,32 @@ folders() {
 	done
 }
 
+# Files that are already there are never replaced.
+samples() {
+	for src in "$SAMPLES"/*/*; do
+		dir=$HOME_DIR/$(basename "$(dirname "$src")")
+		dst=$dir/${src##*/}
+		[ -f "$src" ] && [ -d "$dir/" ] && [ ! -e "$dst" ] || continue
+		cp "$src" "$dst"
+		[ -L "$dir" ] || chown "$IDS" "$dst"   # exFAT has no owners; the mount sets them
+	done
+}
+
 case "${1:-}" in
+samples)
+	samples ;;
 setup)
 	setup ;;
 mount)
 	if mount_data; then
 		rm -f "$NOTE"
 	elif [ -L "$HOME_DIR/Dokumen" ]; then
-		note "Partisi Data tidak bisa dibuka, jadi folder Dokumen, Gambar, Musik, Video, dan Unduhan kosong." \
+		note "Partisi Data tidak bisa dibuka, jadi folder Dokumen, Gambar, Media, Video, dan Unduhan kosong." \
 			"" \
 			"Isinya tidak diubah. Coba periksa dengan perintah: sudo fsck.exfat $PART" \
 			"lalu mulai ulang Pi, atau cadangkan isinya lewat card reader di komputer lain."
 	fi
 	folders ;;
 *)
-	echo "usage: ruztpi-data setup|mount" >&2; exit 2 ;;
+	echo "usage: ruztpi-data setup|mount|samples" >&2; exit 2 ;;
 esac

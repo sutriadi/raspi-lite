@@ -1,7 +1,11 @@
 #!/bin/sh
-# First boot: size the system partition and create or find the Data partition. Every boot: mount Data.
+# First boot: size the system partition, create or find the Data partition, and add the sample files.
+# Every boot: mount Data.
+first=
 if [ ! -e /etc/.resized ]; then
+	first=1
 	/usr/local/sbin/ruztpi-data setup && touch /etc/.resized
 fi
 /usr/local/sbin/ruztpi-data mount
+[ -z "$first" ] || /usr/local/sbin/ruztpi-data samples
 exit 0

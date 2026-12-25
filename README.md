@@ -68,8 +68,9 @@ gunzip -c ruztpi-os-pi1-vX.Y.Z.img.gz | sudo dd of=/dev/sdX bs=4M status=progres
 ## Partisi Data
 
 Pada kartu yang menyisakan sedikitnya 512 MB setelah partisi sistem (praktis 8 GB ke atas), boot pertama membuat
-partisi ketiga, **RUZTPI-DATA** (exFAT), yang terpasang di `/home/pi/Data`. Folder Dokumen, Gambar, Musik, Video, dan
-Unduhan di `/home/pi` mengarah ke sana. Kartu yang lebih kecil dipakai seluruhnya untuk sistem.
+partisi ketiga, **RUZTPI-DATA** (exFAT), yang terpasang di `/home/pi/Data`. Folder Dokumen, Gambar, Media, Video, dan
+Unduhan di `/home/pi` mengarah ke sana. Boot pertama menaruh beberapa berkas contoh di dalamnya, tanpa menimpa berkas yang
+sudah ada. Folder `Musik` dari beta3 dan beta4 diganti namanya menjadi `Media`, beserta isinya. Kartu yang lebih kecil dipakai seluruhnya untuk sistem.
 
 - **Di Windows**, colokkan kartu SD ke card reader: partisi Data muncul sebagai drive biasa. Windows mungkin menawarkan
   memformat partisi sistem (ext4) yang tidak dikenalnya; pilih *Cancel*.
