@@ -78,7 +78,7 @@ jobs:
           gunzip -c ruztpi-os-pi1-$VERSION.img.gz | sudo dd of=/dev/sdX bs=4M status=progress conv=fsync
           \`\`\`
 
-          Saat pertama menyala, layar sambutan meminta nama, kata sandi untuk pengguna \`pi\`, zona waktu, dan tata letak keyboard; tidak ada kata sandi bawaan. SSH mati; nyalakan dengan \`sudo rc-update add dropbear && sudo rc-service dropbear start\`. Boot pertama membagi kartu: 4 GB untuk sistem, sisanya untuk partisi Data (exFAT) yang juga terbaca di Windows. Data dari versi yang sudah punya partisi ini dipertahankan saat image ditulis ulang, tetapi cadangkan dulu. Perbarui dengan \`sudo apk update && sudo apk upgrade\`.
+          Saat pertama menyala, layar sambutan meminta nama, zona waktu, dan tata letak keyboard. Kata sandi bawaan pengguna \`pi\` adalah \`ruztpi\`; di layar itu Anda bisa menggantinya, atau mengosongkannya untuk melewati. SSH mati; ganti dulu kata sandi bawaan, lalu nyalakan dengan \`sudo rc-update add dropbear && sudo rc-service dropbear start\`. Boot pertama membagi kartu: 4 GB untuk sistem, sisanya untuk partisi Data (exFAT) yang juga terbaca di Windows. Data dari versi yang sudah punya partisi ini dipertahankan saat image ditulis ulang, tetapi cadangkan dulu. Perbarui dengan \`sudo apk update && sudo apk upgrade\`.
 
           Build dari commit ${GITHUB_SHA}, sudah diperiksa otomatis dan di-boot sampai desktop di emulator QEMU. Belum ada jaminan di perangkat asli. Versi paket ada di \`packages-$VERSION.txt\`.
 

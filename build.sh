@@ -117,12 +117,13 @@ Pasang aplikasi: sudo apk add <nama>   Perbarui: sudo apk update && sudo apk upg
 SSH mati. Menyalakan: sudo rc-update add dropbear && sudo rc-service dropbear start
 EOF
 echo "$OS_NAME" > "$ROOT/etc/ruztpi-name"
-# The first login asks for a password before anything else (usr/local/bin/autologin).
+# The first login shows the welcome step before anything else (usr/local/bin/autologin).
 touch "$ROOT/etc/ruztpi-first-boot"
 chmod 0644 "$ROOT/etc/$OS_ID-release" "$ROOT/etc/motd" "$ROOT/etc/ruztpi-name" "$ROOT/etc/ruztpi-first-boot"
 
 log "Configuring system"
-chroot "$ROOT" /bin/sh -eu <<'EOF'
+DEFAULT_PASSWORD=$(sed -n 's/^DEFAULT_PASSWORD=//p' "$HERE/overlay/usr/local/sbin/ruztpi-first-boot")
+chroot "$ROOT" /usr/bin/env DEFAULT_PASSWORD="$DEFAULT_PASSWORD" /bin/sh -eu <<'EOF'
 for s in devfs dmesg; do rc-update add $s sysinit; done
 for s in udev udev-trigger udev-settle; do rc-update add $s sysinit; done
 for s in modules sysctl hostname bootmisc syslog swclock networking seedrng; do rc-update add $s boot; done
@@ -137,7 +138,8 @@ echo '%wheel ALL=(root) NOPASSWD: /sbin/poweroff "", /sbin/reboot "", /usr/local
 chmod 0440 /etc/sudoers
 adduser -D -s /bin/ash -G users pi
 for g in wheel audio video input netdev; do addgroup pi $g 2>/dev/null || true; done
-# No default password: pi stays locked until the owner sets one at the first boot.
+# The default password is public, so SSH stays off until the owner turns it on. Root has none.
+echo "pi:$DEFAULT_PASSWORD" | chpasswd
 passwd -l root
 cp -a /etc/skel/. /home/pi/ 2>/dev/null || true
 chown -R pi:pi /home/pi 2>/dev/null || chown -R pi /home/pi
