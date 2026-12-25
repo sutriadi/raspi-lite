@@ -33,6 +33,9 @@ figure img { display: block; }
 figcaption { margin-top: .6rem; font-size: .9375rem; }
 .galeri { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 2rem; }
 
+.video { max-width: 50rem; aspect-ratio: 16 / 9; background: #000; border: 2px solid; border-color: #fff #000 #000 #fff; }
+.video iframe { display: block; width: 100%; height: 100%; border: 0; }
+
 section:not(.utama) { padding: 3.5rem 0; }
 .selang { background: #eef2ea; }
 h2 { margin: 0 0 1.25rem; font-size: 1.625rem; line-height: 1.3; }
