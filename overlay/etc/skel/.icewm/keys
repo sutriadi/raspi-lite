@@ -1,6 +1,0 @@
-# Replaces /usr/share/icewm/keys (IceWM reads only one of the two).
-key "Alt+F2"                dmenu_run -b -p Jalankan: -fn monospace:size=11
-key "Alt+Ctrl+t"            xterm
-key "XF86AudioLowerVolume"  amixer sset Master 5%-
-key "XF86AudioRaiseVolume"  amixer sset Master 5%+
-key "XF86AudioMute"         amixer sset Master toggle

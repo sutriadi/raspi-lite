@@ -4,8 +4,7 @@ Image SD ringan untuk **Raspberry Pi 1** (BCM2835, ARMv6, 512 MB atau 256 MB): A
 kernel Raspberry Pi, desktop **IceWM**, Ethernet DHCP, dan alat sistem berbasis Rust
 (uutils coreutils, sudo-rs, ripgrep, fd, bat, eza, helix).
 
-Aplikasi bawaan: PCManFM (berkas), MuPDF (PDF), Mousepad (editor teks), FreeRDP (remote desktop), xterm, htop,
-nano dan Midnight Commander (`mc`) di terminal.
+Aplikasi bawaan: PCManFM (berkas), MuPDF (PDF), Mousepad (editor teks), FreeRDP (remote desktop), xterm, htop.
 Browser, penampil gambar, dan alat kantor sengaja tidak disertakan agar image tetap kecil; pasang sendiri
 sesuai kebutuhan, misalnya `sudo apk add netsurf` (butuh internet, lihat USB tethering di bawah).
 
@@ -42,17 +41,8 @@ gunzip -c raspi-lite-pi1-vX.Y.Z.img.gz | sudo dd of=/dev/sdX bs=4M status=progre
   di Pi pada boot pertama, jadi boot pertama bisa memakan beberapa menit sebelum SSH siap, dan tiap kartu SD
   punya kunci sendiri. Password awal `raspberry` berlaku juga untuk SSH: **segera ganti dengan `passwd`**
   bila Pi tersambung ke jaringan yang tidak sepenuhnya Anda percaya.
-- **Mematikan atau memulai ulang:** menu IceWM, *Logout...*, lalu *Shutdown* atau *Reboot*, dan klik *OK*. Perintah
-  itu (`sudo poweroff`, `sudo reboot`) dan eject flashdisk tidak meminta password.
-- **Flashdisk dan hard disk USB** (FAT32/vfat, exFAT, NTFS, ext2/3/4) terpasang otomatis di `/media/<label>` saat
-  dicolok atau saat boot, tanpa membuka jendela apa pun. Buka lewat bookmark *Flashdisk* di PCManFM, atau `mc /media`.
-- **Eject flashdisk:** sebelum mencabut, pilih *Lepas flashdisk (eject)* di menu IceWM (atau ketik `lepas-flashdisk`)
-  dan tunggu tulisan *AMAN DICABUT*. Semua disk USB dilepas sekaligus; colok ulang untuk memasangnya lagi.
-  Bila tertulis *MASIH DIPAKAI*, tutup program yang disebut lalu ulangi.
-- Flashdisk ext2/3/4 memakai izin berkas di dalamnya, jadi untuk menulis mungkin perlu `sudo`.
-- Partisi NTFS yang tidak ditutup bersih oleh Windows (misalnya karena *Fast Startup*) terpasang hanya-baca. Matikan
-  Windows sepenuhnya, atau eject lalu jalankan `sudo ntfsfix -d /dev/sda1` bila datanya sudah dicadangkan.
-- **Menjalankan program lewat nama:** menu IceWM, *Run...* (atau Alt+F2), ketik nama programnya lalu Enter; Esc untuk batal.
+- **Mematikan atau memulai ulang:** menu IceWM, *Logout...*, lalu *Shutdown* atau *Reboot*, dan klik *OK*. Dua perintah
+  itu saja (`sudo poweroff`, `sudo reboot`) yang tidak meminta password.
 - Salin dari xterm: blok teks dengan mouse (otomatis tersalin), lalu tempel di Mousepad dengan Ctrl+V; di xterm
   tempel dengan klik tombol tengah atau Shift+Insert.
 - Pasang aplikasi: `sudo apk add <nama>`. Repo paket sendiri [apkrepo.sutriadi.com](https://apkrepo.sutriadi.com)

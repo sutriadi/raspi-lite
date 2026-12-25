@@ -1,7 +1,0 @@
-#!/bin/sh
-# Mount USB drives that were already plugged in at boot: udev saw them while the root filesystem
-# was still read-only.
-for d in /sys/class/block/sd*; do
-	[ -e "$d" ] && /usr/local/sbin/usbdisk-hotplug add "${d##*/}"
-done
-exit 0

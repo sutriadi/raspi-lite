@@ -1,7 +1,5 @@
 prog "Terminal (xterm)" utilities-terminal xterm
 prog "Berkas (PCManFM)" system-file-manager pcmanfm
-prog "Berkas di terminal (mc)" system-file-manager xterm -e mc
-prog "Lepas flashdisk (eject)" media-eject xterm -geometry 64x10 -T "Lepas flashdisk" -e lepas-flashdisk --tunggu
 separator
 prog "Remote desktop (FreeRDP)" preferences-desktop-remote-desktop sdl-freerdp
 separator
