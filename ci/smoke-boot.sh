@@ -41,12 +41,20 @@ cat > "$OUT/99-ci.start" <<'EOT'
 #!/bin/sh
 {
 	echo
+	echo "CI-LOGO $(head -c 10 /home/pi/Gambar/logo-ruztpi-os.png | tr -cd 'a-zA-Z-')"
 	echo "CI-DATA $(grep ' /home/pi/Data ' /proc/mounts | cut -d' ' -f1,3)"
 	echo "CI-ROOT $(cat /sys/class/block/mmcblk0p2/size) $(df -Pm / | awk 'NR==2{print $2}')"
 	echo "CI-LINK $(readlink /home/pi/Dokumen)"
+	echo "CI-SAMPLE $(ls -L /home/pi/Gambar/logo-ruztpi-os.png /home/pi/Media/*.mp3 2>/dev/null | wc -l) $(ls /home/pi/Dokumen/*.docx /home/pi/Dokumen/*.xlsx /home/pi/Dokumen/*.pptx 2>/dev/null | wc -l)"
+	echo "CI-MUSIC $(cat /home/pi/Media/lagu-lama.txt 2>/dev/null) $([ -e /home/pi/Data/Musik ] && echo Musik)"
 	echo "CI-OLD $(cat /home/pi/Dokumen/uji.txt 2>/dev/null)"
-	su pi -c 'echo isi-lama > /tmp/uji.txt && cp -p /tmp/uji.txt ~/Dokumen/uji.txt && mkdir -p ~/Unduhan/a && echo "CI-WRITE ok"'
+	su pi -c 'echo isi-lama > /tmp/uji.txt && cp -p /tmp/uji.txt ~/Dokumen/uji.txt && mkdir -p ~/Unduhan/a && echo lagu > ~/Media/lagu-lama.txt && echo "CI-WRITE ok"'
 	ls /home/pi/BACA-Partisi-Data.txt 2>/dev/null
+	# Leave the first card as beta4 did, with the folder called Musik and a logo of the user's own.
+	if [ -d /home/pi/Data/Media ]; then
+		mv /home/pi/Data/Media /home/pi/Data/Musik
+		echo milik-saya > /home/pi/Data/Gambar/logo-ruztpi-os.png
+	fi
 	sync
 	echo "CI-DONE"
 } > /dev/ttyAMA0 2>&1
@@ -90,8 +98,8 @@ boot "$OUT/unsure" desktop & c=$!
 wait "$a" || ok=1
 wait "$b" || ok=1
 wait "$c" || ok=1
-expect first-boot 'CI-DATA /dev/mmcblk0p3 exfat' 'CI-ROOT 8388608 .*' 'CI-LINK Data/Dokumen' 'CI-OLD ' 'CI-WRITE ok' 'CI-DONE'
-expect small 'CI-DATA ' 'CI-ROOT 3923968 .*' 'CI-LINK ' 'CI-WRITE ok'
+expect first-boot 'CI-DATA /dev/mmcblk0p3 exfat' 'CI-ROOT 8388608 .*' 'CI-LINK Data/Dokumen' 'CI-OLD ' 'CI-WRITE ok' 'CI-SAMPLE 3 3' 'CI-LOGO PNG.*' 'CI-DONE'
+expect small 'CI-DATA ' 'CI-ROOT 3923968 .*' 'CI-LINK ' 'CI-WRITE ok' 'CI-SAMPLE 3 3'
 expect unsure 'CI-DATA ' 'CI-ROOT 8388608 .*' 'CI-WRITE ok' '/home/pi/BACA-Partisi-Data.txt'
 e2fsck -fn "$OUT/unsure/sd.img?offset=$DATA_OFFSET" >/dev/null 2>&1 || { echo "FAIL: the foreign filesystem was damaged" >&2; ok=1; }
 
@@ -99,7 +107,7 @@ e2fsck -fn "$OUT/unsure/sd.img?offset=$DATA_OFFSET" >/dev/null 2>&1 || { echo "F
 mv "$OUT/first-boot/sd.img" "$OUT/sd.img"; mkdir -p "$OUT/desktop"; mv "$OUT/sd.img" "$OUT/desktop/sd.img"
 card desktop 8G desktop
 boot "$OUT/desktop" desktop || ok=1
-expect desktop 'CI-DATA /dev/mmcblk0p3 exfat' 'CI-ROOT 8388608 .*' 'CI-LINK Data/Dokumen' 'CI-OLD isi-lama' 'CI-WRITE ok'
+expect desktop 'CI-DATA /dev/mmcblk0p3 exfat' 'CI-ROOT 8388608 .*' 'CI-LINK Data/Dokumen' 'CI-OLD isi-lama' 'CI-WRITE ok' 'CI-SAMPLE 3 3' 'CI-MUSIC lagu ' 'CI-LOGO milik-saya'
 
 cp "$OUT/first-boot/"*.png "$OUT/desktop/"*.png "$OUT/" 2>/dev/null || true
 rm -f "$OUT"/*/sd.img
