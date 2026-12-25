@@ -3,8 +3,8 @@
 Sistem operasi desktop ringan untuk **Raspberry Pi 1**: Alpine Linux armhf dengan Ruztpi Desktop dan
 aplikasinya, yang ditulis dengan Rust dan dibuat untuk komputer 700 MHz dengan RAM 512 MB.
 
-> Status: beta. Diuji di emulator QEMU sampai desktop muncul; Ruztpi Desktop sebagai pengatur jendela dan
-> layar boot pertama belum diuji di Pi sungguhan.
+> Status: beta. Setiap image diuji di emulator QEMU sampai desktop muncul. v0.3.0-beta3 sudah dipakai di Raspberry Pi 1
+> sungguhan tanpa masalah berarti.
 
 Ruztpi OS bukan proyek resmi Raspberry Pi dan tidak berafiliasi dengannya. Raspberry Pi adalah merek dagang
 Raspberry Pi Ltd.
