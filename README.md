@@ -103,6 +103,8 @@ Semua build dan rilis lewat GitHub Actions, tidak perlu mesin lokal.
 
 - **Situs** ([pages.yml](.github/workflows/pages.yml)): menerbitkan `site/` ke https://ruztpios.sutriadi.com. Hanya
   jalan bila dimulai dari tab Actions; versi, ukuran, dan checksum di halaman diambil dari rilis yang dipilih.
+  `site/browser/rbrowse-proxy.txt` adalah salinan utuh `worker/src/index.js` dari repo Ruztpi Browser; salin ulang bila
+  berkas itu berubah.
 
 ## Membangun sendiri
 

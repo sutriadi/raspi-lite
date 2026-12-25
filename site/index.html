@@ -17,6 +17,7 @@
       <a href="#aplikasi">Aplikasi</a>
       <a href="#model">Model Pi</a>
       <a href="#pasang">Cara pasang</a>
+      <a href="#browser">Browser</a>
       <a href="#bantuan">Bantuan</a>
     </nav>
   </div>
@@ -154,7 +155,40 @@ gunzip -c ruztpi-os-pi1-@VERSION@.img.gz | sudo dd of=/dev/sdX bs=4M status=prog
   </div>
 </section>
 
-<section id="bantuan" class="selang">
+<section id="browser" class="selang">
+  <div class="lebar">
+    <h2>Ruztpi Browser: server perantara gratis</h2>
+    <p>Ruztpi Browser langsung bisa dipakai tanpa pengaturan tambahan. Bila banyak halaman terasa berat, Anda bisa memasang server perantara di akun Cloudflare Anda sendiri. Server itu mengambil halaman, membuang JavaScript dan elemen berat, lalu mengirim hasilnya ke Pi.</p>
+    <p>Semua langkah dikerjakan di peramban, sebaiknya dari PC, dan cukup sekali. Anda tidak perlu membeli domain.</p>
+    <p><a class="tombol" href="browser/rbrowse-proxy.txt">Lihat Script</a></p>
+    <ol>
+      <li>Buat akun gratis di <a href="https://dash.cloudflare.com/sign-up/workers-and-pages">Cloudflare</a>, lalu buka <a href="https://dash.cloudflare.com/?to=/:account/workers-and-pages">Workers &amp; Pages</a>.</li>
+      <li>Pilih <i>Create application</i>, lalu templat <i>Hello World</i>. Beri nama <code>rbrowse-proxy</code> dan pilih <i>Deploy</i>.</li>
+      <li>Pilih <i>Edit code</i> dan hapus seluruh isi contohnya. Buka <a href="browser/rbrowse-proxy.txt">script</a>, tekan Ctrl+A dan Ctrl+C, tempelkan di editor, lalu pilih <i>Deploy</i>.</li>
+      <li>Kembali ke halaman Worker, buka <i>Settings</i>, lalu <i>Variables and Secrets</i>, dan pilih <i>Add</i>. Pilih jenis <i>Secret</i>, isi nama <code>ACCESS_KEY</code>, dan isi nilainya dengan kunci acak buatan Anda, misalnya 32 huruf dan angka. Simpan kunci itu, lalu pilih <i>Deploy</i>.</li>
+      <li>Buka alamat Worker Anda, misalnya <code>https://rbrowse-proxy.namaanda.workers.dev</code>. Bila berhasil, muncul tulisan &ldquo;rbrowse-proxy aktif&rdquo;.</li>
+      <li>Di Ruztpi Browser, tekan Ctrl+koma. Isi <i>Alamat server</i> dengan alamat tadi dan <i>Kunci akses</i> dengan kunci yang sama, lalu pilih <i>Simpan pengaturan</i>.</li>
+    </ol>
+    <p>Untuk berhenti memakainya, kosongkan <i>Alamat server</i>.</p>
+    <h3>Alamat, batas, dan keamanan</h3>
+    <ul>
+      <li>Cloudflare memberi alamat <code>workers.dev</code> gratis. Bagian <code>namaanda</code> bisa diganti di halaman Workers &amp; Pages.</li>
+      <li>Paket gratis dibatasi 100.000 permintaan per hari. Setiap halaman, gambar, dan berkas CSS dihitung satu permintaan.</li>
+      <li>Tanpa <code>ACCESS_KEY</code>, server menolak semua halaman. Jangan bagikan kunci itu, karena pemegangnya bisa memakai jatah Anda.</li>
+      <li>Halaman yang Anda buka, termasuk isian formulir, lewat akun Cloudflare Anda. Script ini tidak menyimpannya.</li>
+    </ul>
+    <h3>Opsional: halaman yang membutuhkan JavaScript</h3>
+    <p>Ctrl+J di Ruztpi Browser meminta Cloudflare menjalankan JavaScript halaman, lalu mengirim hasilnya. Untuk mengaktifkannya:</p>
+    <ol>
+      <li>Di <a href="https://dash.cloudflare.com/profile/api-tokens">API Tokens</a>, buat token khusus dengan izin akun <i>Browser Run</i> dan akses <i>Edit</i>.</li>
+      <li>Salin <i>Account ID</i> dari halaman Workers &amp; Pages.</li>
+      <li>Seperti langkah 4 di atas, tambahkan dua Secret: <code>CF_API_TOKEN</code> berisi token itu dan <code>CF_ACCOUNT_ID</code> berisi Account ID.</li>
+    </ol>
+    <p>Paket gratis memberi 10 menit per hari, paling cepat satu permintaan setiap 10 detik.</p>
+  </div>
+</section>
+
+<section id="bantuan">
   <div class="lebar">
     <h2>Menemukan masalah?</h2>
     <p><a href="https://github.com/sutriadi/ruztpi-os/issues/new">Buat laporan di GitHub</a> dan sertakan:</p>
