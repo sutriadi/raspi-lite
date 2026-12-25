@@ -91,6 +91,13 @@ for p in sfdisk partx resize2fs; do
 done
 grep -qx 'DATA_START=8658944' "$R/usr/local/sbin/ruztpi-data" || bad "DATA_START changed: the Data partition of existing cards would be lost"
 
+# neofetch and rfetch are fastfetch, with the Ruztpi logo and settings.
+for f in neofetch rfetch; do
+	[ "$(readlink "$R/usr/bin/$f")" = fastfetch ] || bad "/usr/bin/$f is not a link to fastfetch"
+done
+out=$(chroot "$R" /usr/bin/neofetch --pipe 2>&1) || bad "neofetch failed"
+echo "$out" | grep -q '__\.\.--\.' && echo "$out" | grep -q 'Menyala' || bad "neofetch does not use the Ruztpi logo and settings"
+
 # Indonesian by default, and no system log on the SD card.
 [ "$(chroot "$R" /usr/bin/env -i /bin/sh -lc 'echo $LANG')" = id_ID.UTF-8 ] || bad "the default language is not id_ID.UTF-8"
 grep -q '^SYSLOGD_OPTS=.*-C' "$R/etc/conf.d/syslog" || bad "syslog writes to the SD card"

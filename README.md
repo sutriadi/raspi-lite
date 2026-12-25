@@ -23,7 +23,7 @@ Raspberry Pi Ltd.
 - **Aplikasi Ruztpi:** File Manager, Browser, Text Editor, Terminal, Control Panel, APK Manager, Task Manager, Disk,
   Picture Viewer, Paint, PDF, Player, Calculator, Clock, Solitaire, Blocks, dan Marberry.
 - **Terminal:** nano, Midnight Commander (`mc`), helix, htop, bottom, ripgrep, fd, bat, eza, uutils coreutils, sudo-rs.
-- **Lainnya:** FreeRDP (remote desktop).
+- **Lainnya:** FreeRDP (remote desktop), dan fastfetch berlogo Ruztpi untuk ringkasan sistem: ketik `neofetch` atau `rfetch`.
 
 ## Memakai image
 
