@@ -1,0 +1,35 @@
+// Ruztpi OS settings for fastfetch (also run as "neofetch" and "rfetch").
+// Copy to ~/.config/fastfetch/config.jsonc to change them for one user.
+{
+  "logo": {
+    "type": "file",
+    "source": "/usr/share/ruztpi-os/logo.txt",
+    "color": { "1": "green", "2": "red", "3": "light_red" },
+    "padding": { "right": 3 }
+  },
+  "display": { "color": { "keys": "light_green", "title": "light_red" } },
+  "modules": [
+    "title",
+    "separator",
+    { "type": "command", "key": "OS", "shell": "/bin/sh", "param": "-c",
+      "text": ". /etc/ruztpi-os-release && echo \"$NAME $VERSION\"" },
+    { "type": "command", "key": "Dasar", "shell": "/bin/sh", "param": "-c",
+      "text": ". /etc/ruztpi-os-release && echo \"$BASE\"" },
+    { "type": "kernel", "key": "Kernel" },
+    { "type": "host", "key": "Model" },
+    { "type": "uptime", "key": "Menyala",
+      "format": "{?days}{days} hari {?}{?hours}{hours} jam {?}{minutes} menit" },
+    { "type": "packages", "key": "Paket" },
+    { "type": "shell", "key": "Shell" },
+    { "type": "display", "key": "Layar" },
+    { "type": "command", "key": "Desktop", "shell": "/bin/sh", "param": "-c",
+      "text": "pidof rdesk >/dev/null && echo 'Ruztpi Desktop' || { pidof icewm >/dev/null && echo IceWM; }" },
+    { "type": "terminal", "key": "Terminal" },
+    { "type": "cpu", "key": "CPU", "temp": true },
+    { "type": "memory", "key": "Memori" },
+    { "type": "disk", "key": "Sistem", "folders": "/" },
+    { "type": "disk", "key": "Data", "folders": "/home/pi/Data" },
+    "break",
+    "colors"
+  ]
+}

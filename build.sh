@@ -41,7 +41,7 @@ PKGS_FS="mount blkid lsblk exfatprogs ntfs-3g-progs"
 PKGS_RUST="uutils-coreutils sudo-rs ripgrep fd bat eza bottom helix"   # (rs)
 PKGS_X="xorg-server xf86-video-fbdev xf86-input-libinput xinit xrdb setxkbmap xset xsetroot
   icewm font-dejavu xdg-utils"
-PKGS_APPS="xterm freerdp htop"
+PKGS_APPS="xterm freerdp htop fastfetch"
 # Ruztpi Desktop and its applications, from apkrepo.
 PKGS_RUZTPI="rdesk rfm rcalc rcontrol rterm rpad rpv rpaint rbrowse rsol rblocks rmberry rpdf
   rclock rapk rtask rdisk rplay"
@@ -103,6 +103,10 @@ install -D -m 0644 "$HERE/splash/splash.ppm" "$ROOT/usr/share/$OS_ID/splash.ppm"
 sed -i "s|@OS_ID@|$OS_ID|g" "$ROOT/etc/inittab"
 chown -R 0:0 "$ROOT/etc" "$ROOT/usr/local" "$ROOT/usr/share/$OS_ID"
 chmod 0755 "$ROOT/usr/local/bin/"* "$ROOT/usr/local/sbin/"* "$ROOT/etc/local.d/"*.start
+
+# The system summary (overlay/etc/xdg/fastfetch) under the name people know, and under our own.
+ln -s fastfetch "$ROOT/usr/bin/neofetch"
+ln -s fastfetch "$ROOT/usr/bin/rfetch"
 
 log "Recording version $OS_VERSION"
 printf 'NAME="%s"\nID=%s\nVERSION="%s"\nBASE="Alpine Linux %s"\nHOME_URL="%s"\n' \
