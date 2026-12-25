@@ -30,7 +30,7 @@ BOOT_MB=128
 # Packages, grouped. Rust-written tools are marked (rs).
 PKGS_BASE="alpine-base openrc busybox-openrc busybox-mdev-openrc eudev eudev-openrc
   linux-rpi raspberrypi-bootloader mkinitfs
-  e2fsprogs e2fsprogs-extra dosfstools cloud-utils-growpart sfdisk
+  e2fsprogs e2fsprogs-extra dosfstools sfdisk partx
   chrony tzdata zram-init dbus dbus-x11 ca-certificates
   alsa-utils alsa-lib
   dropbear dropbear-openrc dropbear-scp openssh-sftp-server
@@ -150,6 +150,9 @@ rm -f "$WORK/bootfs/boot"
 
 ROOT_MB=$(( $(du -sm "$ROOT" | cut -f1) * 13 / 10 + 200 ))
 IMG_MB=$(( 4 + BOOT_MB + ROOT_MB ))
+# The image must end before the Data partition, or rewriting it would damage the user's files.
+DATA_START=$(sed -n 's/^DATA_START=//p' "$HERE/overlay/usr/local/sbin/ruztpi-data")
+[ $((IMG_MB * 2048)) -le "$DATA_START" ] || { echo "image (${IMG_MB} MB) reaches into the Data partition" >&2; exit 1; }
 
 truncate -s 0 "$OUT"; truncate -s "${IMG_MB}M" "$OUT"
 printf 'label: dos\nstart=8192, size=%s, type=c, bootable\nstart=%s, type=83\n' \

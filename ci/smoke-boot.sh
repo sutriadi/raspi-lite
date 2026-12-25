@@ -1,6 +1,8 @@
 #!/bin/sh
-# Boot the image in QEMU (Raspberry Pi 1 model) twice, side by side, and save screenshots: first as shipped (splash
-# and welcome window), then with the password step already done (desktop). QEMU's Pi 1 USB does not
+# Boot the image in QEMU (Raspberry Pi 1 model) and save screenshots: as shipped (splash and welcome
+# window) and with the password step already done (desktop). The four cards also test the Data
+# partition: a new card, a small one, one with foreign data, and the first one rewritten.
+# QEMU's Pi 1 USB does not
 # deliver key presses, so verify-rootfs.sh tests the password step itself in a chroot. Needs qemu-system-arm, device-tree-compiler, mtools, python3.
 # Usage: sh ci/smoke-boot.sh image.img outdir
 #
@@ -34,20 +36,72 @@ boot() {
 	return "$r"
 }
 
-for step in first-boot desktop; do
-	mkdir -p "$OUT/$step"
-	rm -f "$OUT/$step"/*
-	cp "$IMG" "$OUT/$step/sd.img"
-	truncate -s 2G "$OUT/$step/sd.img"   # QEMU wants a power-of-two SD size
-done
-debugfs -w -R 'rm /etc/ruztpi-first-boot' "$OUT/desktop/sd.img?offset=$ROOT_OFFSET" 2>/dev/null
+# Reports on the serial port what became of the Data partition, and uses it as user pi would.
+cat > "$OUT/99-ci.start" <<'EOT'
+#!/bin/sh
+{
+	echo
+	echo "CI-DATA $(grep ' /home/pi/Data ' /proc/mounts | cut -d' ' -f1,3)"
+	echo "CI-ROOT $(cat /sys/class/block/mmcblk0p2/size) $(df -Pm / | awk 'NR==2{print $2}')"
+	echo "CI-LINK $(readlink /home/pi/Dokumen)"
+	echo "CI-OLD $(cat /home/pi/Dokumen/uji.txt 2>/dev/null)"
+	su pi -c 'echo isi-lama > /tmp/uji.txt && cp -p /tmp/uji.txt ~/Dokumen/uji.txt && mkdir -p ~/Unduhan/a && echo "CI-WRITE ok"'
+	ls /home/pi/BACA-Partisi-Data.txt 2>/dev/null
+	sync
+	echo "CI-DONE"
+} > /dev/ttyAMA0 2>&1
+exit 0
+EOT
+chmod 0755 "$OUT/99-ci.start"
 
-boot "$OUT/first-boot" first-boot & a=$!
-boot "$OUT/desktop" desktop & b=$!
+# card DIR SIZE STEP: the image as written to a card of SIZE (QEMU wants a power of two). An existing
+# card is rewritten the way Raspberry Pi Imager does: first and last MiB erased, then the image.
+card() {
+	sd="$OUT/$1/sd.img"
+	mkdir -p "$OUT/$1"
+	find "$OUT/$1" -type f ! -name sd.img -delete
+	truncate -s "$2" "$sd"
+	dd if=/dev/zero of="$sd" bs=1M count=1 conv=notrunc status=none
+	dd if=/dev/zero of="$sd" bs=1M count=1 seek=$(($(stat -c %s "$sd") / 1048576 - 1)) conv=notrunc status=none
+	dd if="$IMG" of="$sd" bs=4M conv=notrunc,sparse status=none
+	fs="$sd?offset=$ROOT_OFFSET"
+	debugfs -w -R "write $OUT/99-ci.start /etc/local.d/99-ci.start" "$fs" 2>/dev/null
+	debugfs -w -R 'set_inode_field /etc/local.d/99-ci.start mode 0100755' "$fs" 2>/dev/null
+	if [ "$3" = desktop ]; then debugfs -w -R 'rm /etc/ruztpi-first-boot' "$fs" 2>/dev/null; fi
+}
+# expect DIR TEXT...: lines the report must contain.
+expect() {
+	d=$1; shift
+	for t; do
+		tr -d '\r' < "$OUT/$d/serial.log" | grep -qx "$t" || { echo "FAIL: $d: no '$t' in the report:" >&2; grep -a CI- "$OUT/$d/serial.log" >&2; ok=1; }
+	done
+}
+
+rm -rf "$OUT/first-boot" "$OUT/small" "$OUT/unsure" "$OUT/desktop"
 ok=0
+card first-boot 8G first-boot   # a new card
+card small 2G desktop           # too small for a Data partition
+card unsure 8G desktop          # some other filesystem where Data belongs: must survive
+DATA_OFFSET=$(($(sed -n 's/^DATA_START=//p' "$HERE/../overlay/usr/local/sbin/ruztpi-data") * 512))
+mke2fs -q -F -L FOREIGN -E "offset=$DATA_OFFSET" "$OUT/unsure/sd.img" 1G
+boot "$OUT/first-boot" first-boot & a=$!
+boot "$OUT/small" desktop & b=$!
+boot "$OUT/unsure" desktop & c=$!
 wait "$a" || ok=1
 wait "$b" || ok=1
-cp "$OUT"/*/*.png "$OUT/" 2>/dev/null || true
+wait "$c" || ok=1
+expect first-boot 'CI-DATA /dev/mmcblk0p3 exfat' 'CI-ROOT 8388608 .*' 'CI-LINK Data/Dokumen' 'CI-OLD ' 'CI-WRITE ok' 'CI-DONE'
+expect small 'CI-DATA ' 'CI-ROOT 3923968 .*' 'CI-LINK ' 'CI-WRITE ok'
+expect unsure 'CI-DATA ' 'CI-ROOT 8388608 .*' 'CI-WRITE ok' '/home/pi/BACA-Partisi-Data.txt'
+e2fsck -fn "$OUT/unsure/sd.img?offset=$DATA_OFFSET" >/dev/null 2>&1 || { echo "FAIL: the foreign filesystem was damaged" >&2; ok=1; }
+
+# The first card again, with the image rewritten: the file written above must still be there.
+mv "$OUT/first-boot/sd.img" "$OUT/sd.img"; mkdir -p "$OUT/desktop"; mv "$OUT/sd.img" "$OUT/desktop/sd.img"
+card desktop 8G desktop
+boot "$OUT/desktop" desktop || ok=1
+expect desktop 'CI-DATA /dev/mmcblk0p3 exfat' 'CI-ROOT 8388608 .*' 'CI-LINK Data/Dokumen' 'CI-OLD isi-lama' 'CI-WRITE ok'
+
+cp "$OUT/first-boot/"*.png "$OUT/desktop/"*.png "$OUT/" 2>/dev/null || true
 rm -f "$OUT"/*/sd.img
 [ "$ok" = 0 ] && echo "smoke boot passed"
 exit "$ok"

@@ -28,7 +28,7 @@ Raspberry Pi Ltd.
 ## Memakai image
 
 Unduh dari halaman [Releases](../../releases): `ruztpi-os-pi1-vX.Y.Z.img.gz` dan `SHA256SUMS`.
-Kartu SD minimal 2 GB, disarankan 4 GB atau lebih dan kelas 10. Ganti `/dev/sdX` dengan perangkat kartu SD Anda;
+Kartu SD minimal 2 GB, disarankan 8 GB atau lebih dan kelas 10. Ganti `/dev/sdX` dengan perangkat kartu SD Anda;
 perintah ini menimpa seluruh isinya.
 
 ```sh
@@ -38,7 +38,7 @@ gunzip -c ruztpi-os-pi1-vX.Y.Z.img.gz | sudo dd of=/dev/sdX bs=4M status=progres
 
 - **Boot pertama** menampilkan layar sambutan untuk nama, kata sandi pengguna `pi`, zona waktu, dan tata letak
   papan ketik. Tidak ada kata sandi bawaan. Sesudahnya
-  `pi` masuk otomatis ke desktop, dan partisi membesar sendiri sampai penuh kartu.
+  `pi` masuk otomatis ke desktop, dan ruang kartu dibagi sendiri: 4 GB untuk sistem, sisanya untuk partisi Data.
 - Akun `root` **terkunci**. Untuk administrator: `sudo -i` atau `sudo <perintah>`.
 - **SSH mati** secara bawaan. Menyalakan: `sudo rc-update add dropbear && sudo rc-service dropbear start`, lalu
   `ssh pi@<alamat-ip>`. Menyalin berkas: `scp berkas.txt pi@<alamat-ip>:/home/pi/`.
@@ -64,6 +64,24 @@ gunzip -c ruztpi-os-pi1-vX.Y.Z.img.gz | sudo dd of=/dev/sdX bs=4M status=progres
   Pengaturannya di `/etc/conf.d/syslog`.
 - `/boot/usercfg.txt` berisi pengaturan GPU dan overclock.
 - Pesan boot ada di layar ketiga: Ctrl+Alt+F3.
+
+## Partisi Data
+
+Pada kartu yang menyisakan sedikitnya 512 MB setelah partisi sistem (praktis 8 GB ke atas), boot pertama membuat
+partisi ketiga, **RUZTPI-DATA** (exFAT), yang terpasang di `/home/pi/Data`. Folder Dokumen, Gambar, Musik, Video, dan
+Unduhan di `/home/pi` mengarah ke sana. Kartu yang lebih kecil dipakai seluruhnya untuk sistem.
+
+- **Di Windows**, colokkan kartu SD ke card reader: partisi Data muncul sebagai drive biasa. Windows mungkin menawarkan
+  memformat partisi sistem (ext4) yang tidak dikenalnya; pilih *Cancel*.
+- **Matikan Pi lewat menu** sebelum mencabut kartu. Bila listrik putus, Data diperiksa otomatis saat boot berikutnya.
+- **`apk upgrade`** tidak menyentuh Data.
+- **Menulis ulang image** ke kartu yang sama juga mempertahankan Data: boot pertama mengenali partisi lama di tempatnya
+  dan memakainya lagi tanpa memformat. Aplikasi dan pengaturan di partisi sistem tetap hilang. Tetap cadangkan dulu,
+  karena memformat kartu atau menulis OS lain bisa menghapus Data. Image sebelum v0.3.0-beta3 belum punya partisi Data.
+- Bila di tempat Data ada data lain yang tidak dikenali, tidak ada yang diformat, dan penjelasannya ditulis di
+  `/home/pi/BACA-Partisi-Data.txt`.
+
+Pengaturannya ada di `/usr/local/sbin/ruztpi-data`. `DATA_START` di berkas itu tidak boleh berubah antarversi.
 
 ## Melaporkan bug
 

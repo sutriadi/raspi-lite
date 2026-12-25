@@ -1,0 +1,158 @@
+#!/bin/sh
+# The Data partition: exFAT, so Windows shows it as a drive when the card is in a card reader.
+#   ruztpi-data setup   once, at the first boot: size the system partition and create Data, or list
+#                       the Data partition again that was on the card before the image was rewritten
+#   ruztpi-data mount   at every boot: check and mount Data, and link the folders in /home/pi to it
+#
+# Writing an image replaces the partition table but not what lies behind the image. Data therefore
+# always starts at the same place, and nothing there is ever formatted if it may be somebody's files.
+set -u
+
+DISK=/dev/mmcblk0
+PART=${DISK}p3
+# In 512-byte sectors: 4 MiB + 128 MiB boot + 4096 MiB system. NEVER change this in a new version:
+# an older card's Data would no longer be found (build.sh and smoke-boot.sh check it).
+DATA_START=8658944
+# Raspberry Pi Imager erases the last MiB of the card, so Data ends before it.
+TAIL=4096
+MIN_DATA=1048576   # 512 MiB; on a smaller card the system gets everything
+LABEL=RUZTPI-DATA
+OWNER=pi
+HOME_DIR=/home/$OWNER
+MNT=$HOME_DIR/Data
+NOTE=$HOME_DIR/BACA-Partisi-Data.txt
+IDS=$(id -u $OWNER):$(id -g $OWNER)
+FOLDERS="Dokumen Gambar Musik Video Unduhan"
+
+log() { logger -s -t ruztpi-data "$*"; }
+
+note() {
+	log "$1"
+	printf '%s\n' "$@" > "$NOTE"
+	chown "$IDS" "$NOTE"
+}
+
+# is_exfat DEVICE SECTOR: an exFAT boot sector is there.
+is_exfat() {
+	[ "$(dd if="$1" bs=512 skip="$2" count=1 2>/dev/null | dd bs=1 skip=3 count=8 2>/dev/null)" = "EXFAT   " ]
+}
+
+# le64 DEVICE BYTE_OFFSET: a little-endian 64-bit number.
+le64() {
+	v=0; m=1
+	for b in $(dd if="$1" bs=1 skip="$2" count=8 2>/dev/null | od -An -v -tu1); do
+		v=$((v + b * m)); m=$((m * 256))
+	done
+	echo "$v"
+}
+
+# What is at the place of Data: "old" (exFAT that fits), "empty", or "unsure".
+inspect() {
+	dd if="$DISK" of=/dev/null bs=512 skip=$DATA_START count=64 2>/dev/null || { echo unsure; return; }
+	if is_exfat "$DISK" $DATA_START; then
+		len=$(le64 "$DISK" $((DATA_START * 512 + 72)))
+		if [ "$len" -gt 0 ] && [ "$len" -le $((card - DATA_START)) ]; then echo old; else echo unsure; fi
+		return
+	fi
+	# The backup boot sector of an exFAT whose first sector is damaged.
+	if is_exfat "$DISK" $((DATA_START + 12)); then echo unsure; return; fi
+	# Any other filesystem. Only blkid's "nothing found" (2) counts as empty.
+	blkid -p -u filesystem,raid,crypto -O $((DATA_START * 512)) -S $(((card - DATA_START) * 512)) "$DISK" >/dev/null 2>&1
+	if [ $? = 2 ]; then echo empty; else echo unsure; fi
+}
+
+# write_table SYSTEM_SIZE [DATA_SIZE]: one write, so a power cut leaves the old or the new table.
+write_table() {
+	sfdisk -d "$DISK" | awk -v size="$1" -v p="${DISK}p2" -v data="$PART" '
+		$1 == data { next }
+		$1 == p { sub(/size= *[0-9]+/, "size=" size) }
+		{ print }' > /run/ruztpi-table || return 1
+	[ -z "${2:-}" ] || echo "${PART} : start=$DATA_START, size=$2, type=7" >> /run/ruztpi-table
+	sfdisk -q --force --no-reread --no-tell-kernel "$DISK" < /run/ruztpi-table || return 1
+	partx -u "$DISK"
+	udevadm settle -t 10
+}
+
+setup() {
+	card=$(cat "/sys/class/block/${DISK##*/}/size") || return 1
+	system=$(cat "/sys/class/block/${DISK##*/}p2/start") || return 1
+	size=$(( (card - TAIL) / 2048 * 2048 - DATA_START ))
+
+	# Somebody already partitioned this card further: leave the table alone.
+	if sfdisk -d "$DISK" | grep -q "^${DISK}p[34] " && [ "$(cat "/sys/class/block/${PART##*/}/start" 2>/dev/null)" != $DATA_START ]; then
+		resize2fs "${DISK}p2"
+		return
+	fi
+
+	if [ $size -lt $MIN_DATA ]; then
+		log "card too small for a Data partition"
+		write_table $((card - system)) && resize2fs "${DISK}p2"
+		return
+	fi
+
+	found=$(inspect)
+	log "place of Data: $found"
+	case $found in
+	old)
+		write_table $((DATA_START - system)) "$(le64 "$DISK" $((DATA_START * 512 + 72)))" || return 1 ;;
+	empty)
+		write_table $((DATA_START - system)) $size || return 1
+		# -K: no discard. It can take minutes, and would erase what is on the card for good.
+		[ -b "$PART" ] && mkfs.exfat -q -K -P none -L $LABEL "$PART" || return 1 ;;
+	*)
+		write_table $((DATA_START - system)) || return 1
+		note "Partisi Data belum dibuat, karena di kartu ini ada data lama yang tidak dikenali." \
+			"" \
+			"Ruztpi OS tidak memformatnya supaya isinya tidak hilang. Folder Dokumen, Gambar, Musik," \
+			"Video, dan Unduhan untuk sementara disimpan di partisi sistem." \
+			"" \
+			"Kalau data lama itu tidak diperlukan, format seluruh kartu di komputer lain lalu tulis ulang" \
+			"image Ruztpi OS. Kalau diperlukan, selamatkan dulu isinya dengan aplikasi pemulihan data." ;;
+	esac
+	resize2fs "${DISK}p2"
+}
+
+mount_data() {
+	[ -b "$PART" ] && is_exfat "$PART" 0 || return 1
+	# Bit 1 of the volume flags: not unmounted cleanly.
+	flags=$(dd if="$PART" bs=1 skip=106 count=1 2>/dev/null | od -An -tu1)
+	if [ $((flags & 2)) != 0 ]; then
+		log "Data was not unmounted cleanly, checking it"
+		fsck.exfat -p "$PART"
+	fi
+	mountpoint -q "$MNT" && return 0
+	# The empty folder belongs to root: without the partition nothing gets written into it by mistake.
+	[ -d "$MNT" ] || mkdir "$MNT" || return 1
+	mount -t exfat -o "rw,noatime,nosuid,nodev,uid=${IDS%:*},gid=${IDS#*:},umask=022" "$PART" "$MNT"
+}
+
+folders() {
+	for f in $FOLDERS; do
+		if mountpoint -q "$MNT"; then
+			mkdir -p "$MNT/$f"
+			[ -L "$HOME_DIR/$f" ] && continue
+			# A folder with files in it stays where it is.
+			[ ! -e "$HOME_DIR/$f" ] || rmdir "$HOME_DIR/$f" 2>/dev/null || continue
+			ln -s "Data/$f" "$HOME_DIR/$f" && chown -h "$IDS" "$HOME_DIR/$f"
+		elif [ ! -L "$HOME_DIR/$f" ] && [ ! -e "$HOME_DIR/$f" ]; then
+			mkdir "$HOME_DIR/$f" && chown "$IDS" "$HOME_DIR/$f"
+		fi
+	done
+}
+
+case "${1:-}" in
+setup)
+	setup ;;
+mount)
+	if mount_data; then
+		rm -f "$NOTE"
+	elif [ -L "$HOME_DIR/Dokumen" ]; then
+		note "Partisi Data tidak bisa dibuka, jadi folder Dokumen, Gambar, Musik, Video, dan Unduhan kosong." \
+			"" \
+			"Isinya tidak diubah. Coba periksa dengan perintah: sudo fsck.exfat $PART" \
+			"lalu mulai ulang Pi, atau cadangkan isinya lewat card reader di komputer lain."
+	fi
+	folders ;;
+*)
+	echo "usage: ruztpi-data setup|mount" >&2; exit 2 ;;
+esac

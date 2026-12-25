@@ -1,0 +1,7 @@
+#!/bin/sh
+# First boot: size the system partition and create or find the Data partition. Every boot: mount Data.
+if [ ! -e /etc/.resized ]; then
+	/usr/local/sbin/ruztpi-data setup && touch /etc/.resized
+fi
+/usr/local/sbin/ruztpi-data mount
+exit 0
