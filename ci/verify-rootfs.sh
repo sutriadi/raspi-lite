@@ -82,6 +82,15 @@ for f in usr/local/sbin/usbdisk-hotplug usr/local/sbin/usbdisk-eject usr/local/b
   [ "$(stat -c '%a %u' "$R/$f" 2>/dev/null)" = "755 0" ] || bad "/$f must be 0755 root"
 done
 
+# The Data partition: tools and scripts. smoke-boot.sh tests what they do.
+for f in usr/local/sbin/ruztpi-data etc/local.d/10-data.start; do
+  [ "$(stat -c '%a %u' "$R/$f" 2>/dev/null)" = "755 0" ] || bad "/$f must be 0755 root"
+done
+for p in sfdisk partx resize2fs; do
+  find "$R/sbin" "$R/usr/sbin" "$R/bin" "$R/usr/bin" -name "$p" | grep -q . || bad "$p is missing"
+done
+grep -qx 'DATA_START=8658944' "$R/usr/local/sbin/ruztpi-data" || bad "DATA_START changed: the Data partition of existing cards would be lost"
+
 # Indonesian by default, and no system log on the SD card.
 [ "$(chroot "$R" /usr/bin/env -i /bin/sh -lc 'echo $LANG')" = id_ID.UTF-8 ] || bad "the default language is not id_ID.UTF-8"
 grep -q '^SYSLOGD_OPTS=.*-C' "$R/etc/conf.d/syslog" || bad "syslog writes to the SD card"

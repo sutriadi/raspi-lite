@@ -1,6 +1,0 @@
-#!/bin/sh
-# On first boot, grow the root partition to fill the SD card, then disable itself.
-[ -e /etc/.resized ] && exit 0
-dev=/dev/mmcblk0
-growpart "$dev" 2 && resize2fs "${dev}p2"
-touch /etc/.resized

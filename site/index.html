@@ -29,7 +29,7 @@
       <h1>Pakai lagi Raspberry Pi 1 Anda sebagai komputer desktop</h1>
       <p>Ruztpi OS adalah Alpine Linux dengan desktop dan 17 aplikasi yang dibuat untuk prosesor 700 MHz dan RAM 512 MB.</p>
       <p><a class="tombol" href="https://github.com/sutriadi/ruztpi-os/releases/download/@VERSION@/ruztpi-os-pi1-@VERSION@.img.gz">Unduh @VERSION@</a></p>
-      <p class="kecil">@SIZE@ MB, untuk kartu SD 2 GB atau lebih. <a href="https://github.com/sutriadi/ruztpi-os/releases">Semua versi</a></p>
+      <p class="kecil">@SIZE@ MB, untuk kartu SD 2 GB atau lebih (8 GB atau lebih supaya ada partisi Data). <a href="https://github.com/sutriadi/ruztpi-os/releases">Semua versi</a></p>
     </div>
     <figure>
       <a href="gambar/desktop.png"><img class="layar" src="gambar/desktop.png" width="1366" height="768" alt="Ruztpi Desktop dengan APK Manager, Terminal, File Manager, Disk, Task Manager, dan menu Start terbuka"></a>
@@ -122,7 +122,7 @@
 <section id="pasang" class="selang">
   <div class="lebar">
     <h2>Cara memasang</h2>
-    <p>Menulis image akan menghapus seluruh isi kartu SD.</p>
+    <p>Anggap menulis image menghapus seluruh isi kartu SD, jadi cadangkan dulu berkas penting. Khusus partisi Data dari Ruztpi OS, lihat <a href="#data">Berkas Anda di Windows</a>.</p>
     <h3>Windows, macOS, atau Linux dengan aplikasi</h3>
     <ol>
       <li>Unduh image di atas. Berkasnya tidak perlu diekstrak.</li>
@@ -135,14 +135,26 @@
 gunzip -c ruztpi-os-pi1-@VERSION@.img.gz | sudo dd of=/dev/sdX bs=4M status=progress conv=fsync</code></pre>
     <h3>Saat pertama menyala</h3>
     <div class="pertama">
-      <p>Pasang kartu SD, keyboard, mouse, dan monitor, lalu nyalakan Pi. Layar sambutan meminta nama, kata sandi, zona waktu, dan tata letak keyboard. Setelah itu desktop terbuka, dan ruang kartu SD dipakai sepenuhnya secara otomatis.</p>
+      <p>Pasang kartu SD, keyboard, mouse, dan monitor, lalu nyalakan Pi. Layar sambutan meminta nama, kata sandi, zona waktu, dan tata letak keyboard. Setelah itu desktop terbuka. Ruang kartu SD dibagi otomatis: 4 GB untuk sistem, sisanya untuk partisi Data.</p>
       <img src="gambar/splash.png" width="800" height="480" alt="Layar pembuka Ruztpi OS saat komputer sedang memulai">
     </div>
     <p>SSH mati secara bawaan. Untuk menyalakannya, buka Control Panel, pilih Sistem, lalu centang <i>Izinkan masuk lewat SSH</i>.</p>
   </div>
 </section>
 
-<section id="bantuan">
+<section id="data">
+  <div class="lebar">
+    <h2>Berkas Anda di Windows</h2>
+    <p>Pada kartu SD 8 GB atau lebih, folder Dokumen, Gambar, Musik, Video, dan Unduhan disimpan di partisi Data. Colokkan kartu itu ke card reader, dan Windows menampilkannya sebagai drive bernama <b>RUZTPI-DATA</b>.</p>
+    <ul>
+      <li>Matikan Pi lewat menu Start sebelum mencabut kartu.</li>
+      <li>Bila Windows menawarkan memformat drive lain dari kartu yang sama, pilih <i>Cancel</i>. Itu partisi sistem, yang tidak bisa dibaca Windows.</li>
+      <li>Saat image versi baru ditulis ke kartu yang sama, partisi Data yang sudah ada dipakai lagi tanpa diformat. Aplikasi dan pengaturan tetap terhapus. Cadangkan berkas penting dulu, karena memformat kartu atau menulis OS lain bisa menghapus Data.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="bantuan" class="selang">
   <div class="lebar">
     <h2>Menemukan masalah?</h2>
     <p><a href="https://github.com/sutriadi/ruztpi-os/issues/new">Buat laporan di GitHub</a> dan sertakan:</p>
