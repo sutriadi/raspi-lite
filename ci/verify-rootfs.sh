@@ -57,7 +57,7 @@ cp -a "$B/shadow" "$B/ruztpi-first-boot" "$R/etc/"; rm -r "$B"; rm -f "$R/etc/sh
 # The desktop, the Ruztpi applications, and the splash.
 for f in usr/bin/rdesk usr/bin/rfm usr/bin/rcalc usr/bin/rcontrol usr/bin/rterm usr/bin/rpad usr/bin/rpv \
          usr/bin/rpaint usr/bin/rbrowse usr/bin/rsol usr/bin/rblocks usr/bin/rmberry usr/bin/rpdf usr/bin/rclock \
-         usr/bin/rapk usr/bin/rtask usr/bin/rdisk usr/bin/rplay usr/bin/rmail usr/bin/rtype usr/bin/rshare usr/bin/rarena usr/bin/icewm usr/bin/sudo usr/bin/Xorg usr/bin/startx \
+         usr/bin/rapk usr/bin/rtask usr/bin/rdisk usr/bin/rplay usr/bin/rmail usr/bin/rtype usr/bin/rshare usr/bin/rarena usr/bin/rscan usr/bin/scanimage usr/bin/tesseract usr/bin/icewm usr/bin/sudo usr/bin/Xorg usr/bin/startx \
          usr/local/sbin/ruztpi-splash etc/skel/.xinitrc etc/skel/.profile etc/inittab etc/fstab; do
 	[ -e "$R/$f" ] || [ -L "$R/$f" ] || bad "missing /$f"
 done
