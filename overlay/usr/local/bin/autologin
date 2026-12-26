@@ -1,4 +1,4 @@
 #!/bin/sh
-# tty1: at the first boot the owner must choose a password, then "pi" is logged in.
+# tty1: at the first boot the owner goes through the welcome step, then "pi" is logged in.
 [ -e /etc/ruztpi-first-boot ] && /usr/local/sbin/ruztpi-first-boot
 exec /bin/login -f pi

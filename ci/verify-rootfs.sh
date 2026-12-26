@@ -26,16 +26,31 @@ for k in reboot poweroff; do
 	grep -qx "$k *= sudo -n /sbin/$k" "$R/etc/xdg/rdesk/rdesk.conf" || bad "rdesk.conf does not set the $k command"
 done
 
-# No default password: both accounts are locked until the first boot sets one for pi.
+# Root is locked, pi has the default password, and because that is public no SSH server may start by itself.
 grep -qE '^root:[!*]' "$R/etc/shadow" || bad "root account is not locked"
-grep -qE '^pi:!' "$R/etc/shadow" || bad "pi must not ship with a password"
+grep -qx 'DEFAULT_PASSWORD=ruztpi' "$R/usr/local/sbin/ruztpi-first-boot" || bad "ruztpi-first-boot does not name the default password"
+# has_password TEXT: pi's password is TEXT.
+has_password() {
+	hash=$(sed -n 's/^pi:\([^:]*\):.*/\1/p' "$R/etc/shadow")
+	salt=$(echo "$hash" | sed -n 's/^\$6\$\([^$]*\)\$.*/\1/p')
+	[ -n "$salt" ] && [ "$(printf '%s' "$1" | openssl passwd -6 -salt "$salt" -stdin)" = "$hash" ]
+}
+has_password ruztpi || bad "pi does not have the default password"
+for l in "$R"/etc/runlevels/*/dropbear "$R"/etc/runlevels/*/sshd; do
+	[ ! -L "$l" ] || bad "SSH must be off by default ($l)"
+done
 [ -e "$R/etc/ruztpi-first-boot" ] || bad "the first-boot password step is not armed"
 
-# The first-boot step without a screen, so with the text prompt, on a copy of the account files: it must set a password and disarm itself.
+# The first-boot step without a screen, so with the text prompt, on a copy of the account files:
+# a new password is set, or the default one is kept, and the step disarms itself.
 B=$(mktemp -d)
 cp -a "$R/etc/shadow" "$R/etc/ruztpi-first-boot" "$B/"
-printf 'uji-Ruztpi-1\nuji-Ruztpi-1\n' | chroot "$R" /usr/local/sbin/ruztpi-first-boot >/dev/null 2>&1 || bad "ruztpi-first-boot failed"
-grep -qE '^pi:\$' "$R/etc/shadow" || bad "ruztpi-first-boot did not set a password"
+printf '\n' | chroot "$R" /usr/local/sbin/ruztpi-first-boot >/dev/null 2>&1 || bad "ruztpi-first-boot failed without a new password"
+has_password ruztpi || bad "skipping the new password did not keep the default one"
+[ ! -e "$R/etc/ruztpi-first-boot" ] || bad "ruztpi-first-boot did not disarm itself after skipping"
+cp -a "$B/ruztpi-first-boot" "$R/etc/"
+printf 'y\nuji-Ruztpi-1\nuji-Ruztpi-1\n' | chroot "$R" /usr/local/sbin/ruztpi-first-boot >/dev/null 2>&1 || bad "ruztpi-first-boot failed"
+has_password uji-Ruztpi-1 || bad "ruztpi-first-boot did not set the new password"
 [ ! -e "$R/etc/ruztpi-first-boot" ] || bad "ruztpi-first-boot did not disarm itself"
 cp -a "$B/shadow" "$B/ruztpi-first-boot" "$R/etc/"; rm -r "$B"; rm -f "$R/etc/shadow-"
 
@@ -46,7 +61,7 @@ for f in usr/bin/rdesk usr/bin/rfm usr/bin/rcalc usr/bin/rcontrol usr/bin/rterm 
          usr/local/sbin/ruztpi-splash etc/skel/.xinitrc etc/skel/.profile etc/inittab etc/fstab; do
 	[ -e "$R/$f" ] || [ -L "$R/$f" ] || bad "missing /$f"
 done
-grep -q welcome "$R/usr/local/sbin/ruztpi-first-boot" && chroot "$R" /usr/bin/rcontrol --help | grep welcome >/dev/null || bad "rcontrol has no welcome window"
+chroot "$R" /usr/bin/rcontrol --help | grep -F 'welcome [USER [PASSWORD]]' >/dev/null || bad "rcontrol has no welcome window that can keep the default password (needs 0.7.0)"
 grep -q 'rdesk --wm' "$R/home/pi/.xinitrc" || bad "the session does not start rdesk"
 grep -q '@OS_ID@' "$R/etc/inittab" && bad "placeholder left in /etc/inittab"
 [ "$(readlink "$R/bin/ls")" = uutils ] || bad "/bin/ls is not the uutils (Rust) coreutils"

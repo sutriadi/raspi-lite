@@ -1,8 +1,12 @@
 #!/bin/sh
-# First boot: the welcome window of Ruztpi Control Panel asks for a name, password, time zone and
-# keyboard layout. If it cannot run, a text prompt asks for the password instead. There is no
-# default password, so this cannot be skipped: Ctrl+C is ignored and an unfinished run is repeated
-# at the next boot.
+# First boot: the welcome window of Ruztpi Control Panel asks for a name, a new password, time zone
+# and keyboard layout. The new password may be left empty: user "pi" then keeps the default one. If
+# the window cannot run, a text prompt offers a new password instead. Ctrl+C is ignored and an
+# unfinished run is repeated at the next boot.
+
+# build.sh sets this password in the image.
+DEFAULT_PASSWORD=ruztpi
+
 trap '' INT QUIT TSTP
 
 password_set() { grep -q '^pi:\$' /etc/shadow; }
@@ -16,7 +20,7 @@ finish() {
 ok=/run/ruztpi-welcome-ok
 rm -f "$ok"
 if [ -e /dev/fb0 ]; then
-	LANG="${LANG:-id_ID.UTF-8}" xinit /bin/sh -c "rcontrol welcome pi && : > $ok" \
+	LANG="${LANG:-id_ID.UTF-8}" xinit /bin/sh -c "rcontrol welcome pi $DEFAULT_PASSWORD && : > $ok" \
 		-- -nolisten tcp vt1 >/run/ruztpi-welcome.log 2>&1
 	[ -e "$ok" ] && password_set && finish
 fi
@@ -26,13 +30,18 @@ printf '\033[2J\033[H\033[?25h'
 cat <<EOF
   Selamat datang di $name / Welcome to $name
 
-  Buat kata sandi untuk pengguna "pi" (dipakai untuk sudo).
-  Choose a password for user "pi" (used by sudo).
-
-  Ketikan tidak terlihat. / Nothing is shown while you type.
+  Kata sandi bawaan pengguna "pi" adalah: $DEFAULT_PASSWORD
+  The default password of user "pi" is: $DEFAULT_PASSWORD
 
 EOF
-until passwd pi && password_set; do
-	printf '\n  Coba lagi. / Try again.\n\n'
-done
+printf '  Buat kata sandi baru? / Set a new password? [y/N] '
+answer=
+read -r answer || true
+case $answer in
+[Yy]*)
+	printf '\n  Ketikan tidak terlihat. / Nothing is shown while you type.\n\n'
+	until passwd pi && password_set; do
+		printf '\n  Coba lagi. / Try again.\n\n'
+	done ;;
+esac
 finish

@@ -136,10 +136,10 @@
 gunzip -c ruztpi-os-pi1-@VERSION@.img.gz | sudo dd of=/dev/sdX bs=4M status=progress conv=fsync</code></pre>
     <h3>Saat pertama menyala</h3>
     <div class="pertama">
-      <p>Pasang kartu SD, keyboard, mouse, dan monitor, lalu nyalakan Pi. Layar sambutan meminta nama, kata sandi, zona waktu, dan tata letak keyboard. Setelah itu desktop terbuka. Ruang kartu SD dibagi otomatis: 4 GB untuk sistem, sisanya untuk partisi Data.</p>
+      <p>Pasang kartu SD, keyboard, mouse, dan monitor, lalu nyalakan Pi. Layar sambutan meminta nama, zona waktu, dan tata letak keyboard, serta menawarkan kata sandi baru. Bila kata sandi baru dikosongkan, pengguna <code>pi</code> tetap memakai kata sandi bawaan <code>ruztpi</code>. Setelah itu desktop terbuka. Ruang kartu SD dibagi otomatis: 4 GB untuk sistem, sisanya untuk partisi Data.</p>
       <img src="gambar/splash.png" width="800" height="480" alt="Layar pembuka Ruztpi OS saat komputer sedang memulai">
     </div>
-    <p>SSH mati secara bawaan. Untuk menyalakannya, buka Control Panel, pilih Sistem, lalu centang <i>Izinkan masuk lewat SSH</i>.</p>
+    <p>SSH mati secara bawaan. Kata sandi bawaan diketahui semua orang, jadi ganti dulu di Control Panel, bagian Pengguna, sebelum menyalakan SSH. Untuk menyalakannya, buka Control Panel, pilih Sistem, lalu centang <i>Izinkan masuk lewat SSH</i>.</p>
   </div>
 </section>
 
