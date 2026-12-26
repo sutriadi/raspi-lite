@@ -84,6 +84,20 @@ sudah ada. Folder `Musik` dari beta3 dan beta4 diganti namanya menjadi `Media`, 
 
 Pengaturannya ada di `/usr/local/sbin/ruztpi-data`. `DATA_START` di berkas itu tidak boleh berubah antarversi.
 
+## Menjalankan sistem dari card reader USB atau flashdisk
+
+Pi 1 tidak bisa boot langsung dari USB: firmware-nya hanya membaca slot SD. Tetapi kartu di slot cukup dipakai
+untuk memulai, lalu sistem dan Data berjalan dari drive USB. Berguna bila slot SD sering bermasalah.
+Membutuhkan image yang lebih baru dari v0.3.0-beta7.
+
+1. Tulis image yang sama ke dua media: kartu SD, dan kartu (di card reader USB) atau flashdisk.
+2. Di komputer, buka partisi `PI1BOOT` pada **kartu SD**, lalu di `cmdline.txt` ganti
+   `root=LABEL=pi1root` menjadi `root=/dev/sda2`.
+3. Pasang kartu SD di slot, pasang drive USB, lalu nyalakan. Layar sambutan muncul seperti biasa.
+
+Kartu SD tetap harus terpasang, karena kernel dibaca dari sana dan pembaruan kernel ditulis ke sana. Selama
+boot, pasang hanya satu drive penyimpanan USB; drive lain bisa dipasang sesudah desktop muncul.
+
 ## Melaporkan bug
 
 Buka [Issues](../../issues/new) dan sertakan model Pi, isi `/etc/ruztpi-os-release`, langkah sampai masalahnya

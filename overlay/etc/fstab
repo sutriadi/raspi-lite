@@ -1,3 +1,5 @@
 LABEL=pi1root  /      ext4  rw,noatime,commit=60  0 1
-LABEL=PI1BOOT  /boot  vfat  rw,noatime,fmask=0022,dmask=0022  0 2
+# The boot partition is always on the card in the slot, also when the system runs from USB: the Pi 1
+# reads the kernel from there, so kernel updates must go there.
+/dev/mmcblk0p1 /boot  vfat  rw,noatime,fmask=0022,dmask=0022  0 2
 tmpfs          /tmp   tmpfs nosuid,nodev,size=64m  0 0

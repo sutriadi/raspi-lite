@@ -27,6 +27,9 @@ add)
 	awk '$2 == "/" { o = $4 } END { exit !(o ~ /^ro(,|$)/) }' /proc/mounts && exit 0
 	sys=$(readlink -f "/sys/class/block/$dev") || exit 0
 	case "$sys" in */usb[0-9]*) ;; *) exit 0 ;; esac
+	# The drive the system itself runs from (root=/dev/sda2) is not a removable drive here.
+	root=$(readlink -f "/sys/dev/block/$(mountpoint -d /)")
+	case "$sys/" in "${root%/*}"/*) exit 0 ;; esac
 	ls -d "$sys/$dev"[0-9]* >/dev/null 2>&1 && exit 0      # a disk with partitions: mount those
 	grep -q "^/dev/$dev " /proc/mounts && exit 0
 

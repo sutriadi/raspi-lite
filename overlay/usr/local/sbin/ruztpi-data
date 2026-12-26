@@ -9,8 +9,19 @@
 # always starts at the same place, and nothing there is ever formatted if it may be somebody's files.
 set -u
 
-DISK=/dev/mmcblk0
-PART=${DISK}p3
+# The disk the system runs from: normally the card in the slot (mmcblk0), or a USB card reader or flash
+# drive (root=/dev/sda2 in cmdline.txt). ${P}2 is the system partition and ${P}3 is Data.
+sys=$(readlink -f "/sys/dev/block/$(mountpoint -d /)")
+sys=${sys%/*}
+case ${sys##*/} in
+sd[a-z] | mmcblk[0-9]) DISK=/dev/${sys##*/} ;;
+*) DISK=/dev/mmcblk0 ;;
+esac
+case $DISK in
+*[0-9]) P=${DISK}p ;;
+*) P=$DISK ;;
+esac
+PART=${P}3
 # In 512-byte sectors: 4 MiB + 128 MiB boot + 4096 MiB system. NEVER change this in a new version:
 # an older card's Data would no longer be found (build.sh and smoke-boot.sh check it).
 DATA_START=8658944
@@ -65,7 +76,7 @@ inspect() {
 
 # write_table SYSTEM_SIZE [DATA_SIZE]: one write, so a power cut leaves the old or the new table.
 write_table() {
-	sfdisk -d "$DISK" | awk -v size="$1" -v p="${DISK}p2" -v data="$PART" '
+	sfdisk -d "$DISK" | awk -v size="$1" -v p="${P}2" -v data="$PART" '
 		$1 == data { next }
 		$1 == p { sub(/size= *[0-9]+/, "size=" size) }
 		{ print }' > /run/ruztpi-table || return 1
@@ -77,18 +88,18 @@ write_table() {
 
 setup() {
 	card=$(cat "/sys/class/block/${DISK##*/}/size") || return 1
-	system=$(cat "/sys/class/block/${DISK##*/}p2/start") || return 1
+	system=$(cat "/sys/class/block/${P##*/}2/start") || return 1
 	size=$(( (card - TAIL) / 2048 * 2048 - DATA_START ))
 
 	# Somebody already partitioned this card further: leave the table alone.
-	if sfdisk -d "$DISK" | grep -q "^${DISK}p[34] " && [ "$(cat "/sys/class/block/${PART##*/}/start" 2>/dev/null)" != $DATA_START ]; then
-		resize2fs "${DISK}p2"
+	if sfdisk -d "$DISK" | grep -q "^${P}[34] " && [ "$(cat "/sys/class/block/${PART##*/}/start" 2>/dev/null)" != $DATA_START ]; then
+		resize2fs "${P}2"
 		return
 	fi
 
 	if [ $size -lt $MIN_DATA ]; then
 		log "card too small for a Data partition"
-		write_table $((card - system)) && resize2fs "${DISK}p2"
+		write_table $((card - system)) && resize2fs "${P}2"
 		return
 	fi
 
@@ -111,7 +122,7 @@ setup() {
 			"Kalau data lama itu tidak diperlukan, format seluruh kartu di komputer lain lalu tulis ulang" \
 			"image Ruztpi OS. Kalau diperlukan, selamatkan dulu isinya dengan aplikasi pemulihan data." ;;
 	esac
-	resize2fs "${DISK}p2"
+	resize2fs "${P}2"
 }
 
 mount_data() {
