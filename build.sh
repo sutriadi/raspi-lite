@@ -45,7 +45,7 @@ PKGS_APPS="xterm freerdp htop fastfetch"
 # Ruztpi Desktop and its applications, from apkrepo. Every Ruztpi application goes in the image except
 # the ArtCraft series (ruztpi-wordcraft, ruztpi-gridcraft, ruztpi-deckcraft); see CLAUDE.md.
 PKGS_RUZTPI="rdesk rfm rcalc rcontrol rterm rpad rpv rpaint rbrowse rsol rblocks rmberry rpdf
-  rclock rapk rtask rdisk rplay rmail rtype rshare rarena"
+  rclock rapk rtask rdisk rplay rmail rtype rshare rarena rscan"
 
 EXTRA_PKGS="${EXTRA_PKGS:-}"
 PKGS="$PKGS_BASE $PKGS_FS $PKGS_RUST $PKGS_X $PKGS_APPS $PKGS_RUZTPI $EXTRA_PKGS"
